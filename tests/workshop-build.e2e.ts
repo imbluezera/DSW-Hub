@@ -54,6 +54,7 @@ test("opt-in full Workshop build and artifact export through validated IPC", asy
     await page.getByRole("link", { name: "Board Manager", exact: true }).first().click();
     await page.getByRole("button", { name: "Somente instalados", exact: true }).click();
     await expect(page.getByText("arduino:avr", { exact: true })).toBeVisible();
+    await page.getByLabel("Core e versão", { exact: true }).fill("arduino:avr@1.8.6");
     await page.getByRole("button", { name: "Revisar instalação", exact: true }).first().click();
     await expect.poll(() => page.evaluate(async () => (await window.workshop.state()).busy)).toBe(false);
     await app.evaluate(({ dialog }) => {

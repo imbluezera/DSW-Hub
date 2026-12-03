@@ -25,9 +25,46 @@ export const relativeFileSchema = z
   }, "Caminho relativo inválido.");
 export const fqbnSchema = z
   .string()
-  .max(180)
-  .regex(/^[\w-]+:[\w-]+:[\w-]+(?::[\w=,.-]+)?$/);
+  .max(2048)
+  .regex(/^[\w-]+:[\w-]+:[\w-]+(?::[\w-]+=[\w.-]+(?:,[\w-]+=[\w.-]+)*)?$/);
 export const coreSpecSchema = z.string().regex(/^[\w-]+:[\w-]+@\d+\.\d+\.\d+(?:[-\w.]*)?$/);
+export const coreIdSchema = z
+  .string()
+  .max(160)
+  .regex(/^[\w-]+:[\w-]+$/);
+export const indexUrlSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return (
+        url.protocol === "https:" &&
+        !!url.hostname &&
+        !url.username &&
+        !url.password &&
+        !url.hash &&
+        !/\s/.test(value)
+      );
+    } catch {
+      return false;
+    }
+  }, "Use uma URL HTTPS válida, sem credenciais ou fragmento.");
+export const indexUrlsSchema = z
+  .array(indexUrlSchema)
+  .max(20)
+  .refine(
+    (urls) => new Set(urls.map((url) => new URL(url).href)).size === urls.length,
+    "Remova URLs duplicadas.",
+  );
+export const suggestedBoardIndexes = [
+  {
+    name: "STM32duino",
+    url: "https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json",
+  },
+  { name: "ESP32", url: "https://espressif.github.io/arduino-esp32/package_esp32_index.json" },
+] as const;
 export const librarySpecSchema = z
   .string()
   .max(160)
@@ -52,14 +89,19 @@ export const requestSchemas = {
   selectTool: z.object({}).strict(),
   updateIndexes: z.object({}).strict(),
   boards: z.object({}).strict(),
+  boardDetails: z.object({ fqbn: fqbnSchema }).strict(),
+  indexUrls: z.object({}).strict(),
+  setIndexUrls: z.object({ urls: indexUrlsSchema }).strict(),
   cores: z.object({ query: z.string().max(100) }).strict(),
   installCore: z.object({ spec: coreSpecSchema }).strict(),
+  removeCore: z.object({ id: coreIdSchema }).strict(),
   libraries: z.object({ query: z.string().max(100) }).strict(),
   installLibrary: z.object({ spec: librarySpecSchema }).strict(),
   build: z.object({ fqbn: fqbnSchema, configuration: z.enum(["release", "debug"]) }).strict(),
   cancel: z.object({}).strict(),
   exportArtifacts: z.object({}).strict(),
   exportBuildLog: z.object({}).strict(),
+  exportPackageLog: z.object({}).strict(),
   selectFirmware: z.object({}).strict(),
   discovery: z.object({}).strict(),
   serialConnect: z
@@ -84,7 +126,26 @@ export type Project = {
 };
 export type SourceFile = { path: string; text: string; hash: string };
 export type Board = { name: string; fqbn: string };
-export type Core = { id: string; name: string; installed: string; latest: string };
+export type Core = { id: string; name: string; installed: string; latest: string; versions: string[] };
+export type BoardOption = {
+  id: string;
+  label: string;
+  values: { value: string; label: string; selected: boolean }[];
+};
+export type BoardDetails = { fqbn: string; name: string; options: BoardOption[] };
+export function configuredFqbn(details: BoardDetails, override: Record<string, string> = {}): string {
+  const options = details.options.map((option) => {
+    const value =
+      override[option.id] ?? option.values.find((item) => item.selected)?.value ?? option.values[0]?.value;
+    if (!value || !option.values.some((item) => item.value === value))
+      throw new Error(`Valor inválido para ${option.label}.`);
+    return `${option.id}=${value}`;
+  });
+  return fqbnSchema.parse(
+    `${details.fqbn.split(":").slice(0, 3).join(":")}${options.length ? `:${options.join(",")}` : ""}`,
+  );
+}
+export type LogChannel = "build" | "packages";
 export type Library = { name: string; installed: string; latest: string };
 export type ToolInfo = { id: "arduino-cli"; path: string; version: string; sha256: string; managed: false };
 export type MemoryUsage = { kind: "flash" | "ram"; used: number; total: number };
@@ -127,7 +188,8 @@ export type HardwareDevice = {
 export type DiscoveryResult = { ports: PortInfo[]; devices: HardwareDevice[]; warnings: string[] };
 export type SerialRecord = { time: string; direction: "rx" | "tx" | "system"; text: string };
 export type WorkshopEvent =
-  | { type: "log"; stream: "stdout" | "stderr" | "system"; text: string; time: string }
+  | { type: "log"; stream: "stdout" | "stderr" | "system"; text: string; time: string; channel?: LogChannel }
+  | { type: "boards-changed" }
   | { type: "serial"; record: SerialRecord }
   | { type: "serial-state"; path: string | null };
 export type WorkshopState = {
@@ -153,14 +215,19 @@ export interface WorkshopAPI {
   selectTool(): Promise<ToolInfo | null>;
   updateIndexes(): Promise<void>;
   boards(): Promise<Board[]>;
+  boardDetails(fqbn: string): Promise<BoardDetails>;
+  indexUrls(): Promise<string[]>;
+  setIndexUrls(urls: string[]): Promise<boolean>;
   cores(query: string): Promise<Core[]>;
   installCore(spec: string): Promise<boolean>;
+  removeCore(id: string): Promise<boolean>;
   libraries(query: string): Promise<Library[]>;
   installLibrary(spec: string): Promise<boolean>;
   build(fqbn: string, configuration: "release" | "debug"): Promise<BuildResult>;
   cancel(): Promise<boolean>;
   exportArtifacts(): Promise<string | null>;
   exportBuildLog(): Promise<string | null>;
+  exportPackageLog(): Promise<string | null>;
   selectFirmware(): Promise<FirmwareFile | null>;
   discovery(): Promise<DiscoveryResult>;
   serialConnect(path: string, baudRate: number): Promise<boolean>;

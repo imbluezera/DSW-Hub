@@ -3,7 +3,7 @@
 Leia README.md, ARCHITECTURE.md, DESIGN_SYSTEM.md e THEME_FORMAT.md antes de alterar a base.
 
 - Preserve a identidade DSW Underground: tipografia editorial condensada, superfícies opacas, bordas finas, cantos discretos e composição automotiva. Sem estética SaaS genérica, gradientes, glassmorphism ou estatísticas inventadas.
-- Use tokens semânticos em todas as interfaces. Cores literais apenas nos temas, valores de fallback e arte justificada. Mapeie os primitivas de interface aos mesmos tokens.
+- Use tokens semânticos em todas as interfaces. Cores literais apenas nos temas, valores de fallback e arte justificada. Mapeie as primitivas de interface aos mesmos tokens.
 - Akai é o padrão; temas oficiais são imutáveis. Novos tokens ou mudanças de formato exigem atualização de schema, migração e documentação.
 - Importe somente JSON validado pelo schema estrito e mantenha o limite de 32 KiB. Nunca interprete strings de tema como HTML, CSS, JS, caminhos ou comandos.
 - Renderer sem Node, sandbox ligado, contextIsolation ligado. Preload mínimo; não exponha IPC genérico, shell ou filesystem. Caso uma fase futura precise de IPC, use canais específicos, valide remetente e payload no main.
@@ -15,3 +15,5 @@ Leia README.md, ARCHITECTURE.md, DESIGN_SYSTEM.md e THEME_FORMAT.md antes de alt
 - Antes de entregar: npm run lint, npm run typecheck, npm test, npm run build, npm run test:e2e. Faça revisão visual das capturas geradas; compilar não é prova de qualidade visual.
 - Testes E2E usam perfis temporários exclusivos; nunca apague ou altere o perfil real do usuário.
 - Documente limitações e resultados reais, sem declarar verificações que não foram executadas.
+
+- Board Manager aceita fontes adicionais HTTPS com confirmação nativa. Preserve additional_urls ao inicializar o CLI. Pacotes ficam em workshop/d para limitar caminhos do GCC; migre dados sem mesclar ou apagar instalações existentes. Opções/FQBN vêm de board details, nunca de presets inventados. Separe logs build/packages e mantenha JSON de consultas fora dos consoles.

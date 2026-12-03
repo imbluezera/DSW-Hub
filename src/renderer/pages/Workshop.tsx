@@ -48,7 +48,14 @@ export function Workshop() {
   const [consoleHeight, setConsoleHeight] = useState(180);
   const codeEditor = useRef<editor.IStandaloneCodeEditor | null>(null);
   const consoleRef = useRef<HTMLPreElement>(null);
+  const initialBoardLoad = useRef("");
   const unsaved = w.tabs.filter((tab) => tab.text !== tab.saved);
+  useEffect(() => {
+    if (w.tool && !w.boardsLoaded && !w.busy && initialBoardLoad.current !== w.tool.path) {
+      initialBoardLoad.current = w.tool.path;
+      void w.perform(w.loadBoards);
+    }
+  }, [w]);
   useEffect(() => {
     setMode(w.project?.mode ?? "arduino");
   }, [w.project?.mode]);
@@ -135,8 +142,9 @@ export function Workshop() {
           Controladora / placa
           <select
             aria-label="Placa alvo"
+            disabled={w.busy}
             value={w.fqbn.split(":").slice(0, 3).join(":")}
-            onChange={(event) => w.setFqbn(event.target.value)}
+            onChange={(event) => void w.perform(() => w.selectBoard(event.target.value))}
           >
             <option value="">Carregar placas instaladas</option>
             {w.boards.map((board) => (
@@ -167,9 +175,9 @@ export function Workshop() {
           </select>
         </label>
         <label>
-          Método de gravação
+          Adaptador de gravação
           <select
-            aria-label="Método de gravação"
+            aria-label="Adaptador de gravação"
             value={method}
             onChange={(event) => setMethod(event.target.value)}
           >
@@ -218,6 +226,54 @@ export function Workshop() {
           )}
         </div>
       </div>
+      {mode === "arduino" && w.boardsLoaded && w.boards.length === 0 && (
+        <div className="mode-notice empty-boards" role="status">
+          <div>
+            <strong>Nenhuma controladora instalada.</strong>
+            <p>
+              Detectar o Arduino CLI não instala suporte a placas. Abra o Board Manager, configure as fontes,
+              atualize os índices e instale um pacote.
+            </p>
+          </div>
+          <Link to="/boards" className="back-link">
+            Abrir Board Manager <ChevronRight size={15} />
+          </Link>
+        </div>
+      )}
+      {mode === "arduino" && w.boardDetails && w.boardDetails.options.length > 0 && (
+        <section className="panel board-options" aria-label="Opções da controladora">
+          <div>
+            <strong>{w.boardDetails.name}</strong>
+            <p className="muted">
+              Opções fornecidas pelo core instalado. Método de gravação é apenas configuração; Upload
+              permanece bloqueado.
+            </p>
+          </div>
+          <div className="board-options-grid">
+            {w.boardDetails.options.map((option) => (
+              <label key={option.id}>
+                {option.label}
+                <select
+                  aria-label={option.label}
+                  disabled={w.busy}
+                  value={
+                    option.values.find((value) => value.selected)?.value ?? option.values[0]?.value ?? ""
+                  }
+                  onChange={(event) =>
+                    void w.perform(() => w.changeBoardOption(option.id, event.target.value))
+                  }
+                >
+                  {option.values.map((value) => (
+                    <option key={value.value} value={value.value}>
+                      {value.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="workshop-context">
         <span>{w.tool ? `ARDUINO CLI ${w.tool.version}` : "ARDUINO CLI NÃO CONFIGURADO"}</span>
         <span>
@@ -468,7 +524,10 @@ export function Workshop() {
         <span>{unsaved.length} arquivo(s) não salvo(s)</span>
         <span>SERIAL: {w.serialPath ?? "DESCONECTADO"}</span>
         {w.lastBuild?.memory.map((memory) => (
-          <span key={memory.kind}>
+          <span
+            key={memory.kind}
+            title="Uso estático reportado pelo Arduino CLI. Não mede heap/pilha em execução; o tamanho completo da imagem pode incluir outras seções."
+          >
             {memory.kind.toUpperCase()}: {memory.used.toLocaleString()} / {memory.total.toLocaleString()} B (
             {((memory.used / memory.total) * 100).toFixed(1)}%)
           </span>
@@ -488,15 +547,10 @@ export function Workshop() {
           Exportar artefatos
         </Button>
       </div>
-      {w.project?.system === "arduino" && (
+      {mode === "arduino" && w.boardDetails && (
         <label className="fqbn-field">
           FQBN (inclui opções da placa, quando necessárias)
-          <Input
-            aria-label="FQBN"
-            value={w.fqbn}
-            onChange={(event) => w.setFqbn(event.target.value)}
-            placeholder="Selecione uma placa instalada"
-          />
+          <Input aria-label="FQBN" value={w.fqbn} readOnly placeholder="Selecione uma placa instalada" />
         </label>
       )}
       <Dialog

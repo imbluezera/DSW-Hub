@@ -73,6 +73,7 @@ export class ArduinoBuildAdapter implements BuildAdapter {
     const baseFqbn = request.fqbn.split(":").slice(0, 3).join(":");
     if (!boards.some((board) => board.fqbn === baseFqbn))
       throw new Error("Esta placa/FQBN não está instalada. Instale o core correspondente no Board Manager.");
+    await this.toolchain.boardDetails(request.fqbn);
     const id = randomUUID();
     const directory = join(this.buildsRoot, id);
     await mkdir(directory, { recursive: true });

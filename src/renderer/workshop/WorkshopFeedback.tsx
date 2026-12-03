@@ -1,4 +1,5 @@
 import { AlertTriangle, Check, Download, Square } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Button } from "../components/ui/button";
 import { useWorkshop } from "./WorkshopProvider";
 export function WorkshopFeedback() {
@@ -21,11 +22,15 @@ export function WorkshopFeedback() {
   );
 }
 export function OperationConsole() {
-  const { api, logs, setLogs, busy, perform, setNotice } = useWorkshop();
+  const { api, packageLogs: logs, setPackageLogs: setLogs, busy, perform, setNotice } = useWorkshop();
+  const output = useRef<HTMLPreElement>(null);
+  useEffect(() => {
+    if (logs.length && output.current) output.current.scrollTop = output.current.scrollHeight;
+  }, [logs]);
   return (
-    <section className="operation-console">
+    <section className="operation-console" id="package-console">
       <div className="console-heading">
-        <span>TOOLCHAIN OUTPUT</span>
+        <span>GERENCIAMENTO DE PACOTES / DOWNLOADS</span>
         <div>
           <Button variant="ghost" size="sm" onClick={() => setLogs([])}>
             Limpar exibição
@@ -35,7 +40,7 @@ export function OperationConsole() {
             size="sm"
             onClick={() =>
               void perform(async () => {
-                const path = await api.exportBuildLog();
+                const path = await api.exportPackageLog();
                 if (path) setNotice(`Log exportado: ${path}`);
               })
             }
@@ -51,7 +56,7 @@ export function OperationConsole() {
           )}
         </div>
       </div>
-      <pre role="log" aria-label="Console da toolchain" className="tool-output">
+      <pre ref={output} role="log" aria-label="Console de pacotes" className="tool-output">
         {logs.length
           ? logs.map((row, index) => (
               <span

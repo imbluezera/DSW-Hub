@@ -1,6 +1,7 @@
-import { Cpu, Download, FolderOpen, RefreshCw, Search, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { Cpu, Download, FolderOpen, RefreshCw, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { indexUrlsSchema, suggestedBoardIndexes } from "../../shared/workshop";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { OperationConsole, WorkshopFeedback } from "../workshop/WorkshopFeedback";
@@ -8,15 +9,39 @@ import { useWorkshop } from "../workshop/WorkshopProvider";
 
 export function BoardManager() {
   const w = useWorkshop();
-  const [query, setQuery] = useState("arduino:avr");
-  const [spec, setSpec] = useState("arduino:avr@1.8.6");
+  const [query, setQuery] = useState("");
+  const [spec, setSpec] = useState("");
+  const [urls, setUrls] = useState<string[]>([]);
+  const [savedUrls, setSavedUrls] = useState<string[]>([]);
+  const [view, setView] = useState<"all" | "installed" | "available">("all");
+  const [versions, setVersions] = useState<Record<string, string>>({});
   const [libraryQuery, setLibraryQuery] = useState("");
   const [librarySpec, setLibrarySpec] = useState("");
+  const { api, perform, setCores, tool } = w;
+  const showPackageConsole = () =>
+    document.getElementById("package-console")?.scrollIntoView({ behavior: "instant", block: "end" });
   const loadCores = () =>
     w.perform(async () => {
       w.setCores(await w.api.cores(query));
-      await w.loadBoards();
     });
+  useEffect(() => {
+    void perform(async () => {
+      const values = await api.indexUrls();
+      setUrls(values);
+      setSavedUrls(values);
+      if (tool) setCores(await api.cores(""));
+    });
+  }, [api, perform, setCores, tool]);
+  const visibleCores = w.cores.filter((core) =>
+    view === "installed" ? !!core.installed : view === "available" ? !core.installed : true,
+  );
+  const changeCore = async (selected: string) => {
+    showPackageConsole();
+    if (await w.api.installCore(selected)) {
+      w.setNotice(`Core ${selected} instalado.`);
+      w.setCores(await w.api.cores(query));
+    }
+  };
   return (
     <div className="page board-manager">
       <div className="workshop-heading">
@@ -81,25 +106,109 @@ export function BoardManager() {
             disabled={w.busy || !w.tool}
             onClick={() =>
               void w.perform(async () => {
+                showPackageConsole();
                 await w.api.updateIndexes();
-                w.setNotice("Índices oficiais atualizados.");
+                w.setCores(await w.api.cores(query));
+                w.setNotice("Índices oficiais e fontes adicionais atualizados.");
               })
             }
           >
             <RefreshCw size={15} />
-            Atualizar índices oficiais
+            Atualizar índices
           </Button>
         </div>
         <p className="footnote muted">
           Arduino CLI é GPL-3.0. Ele é executado como ferramenta externa, não está incorporado ao código MIT
-          do Hub. Instalação, atualização automática e remoção gerenciada são contratos futuros.
+          do Hub. O gerenciamento do executável CLI em si ainda é futuro; os pacotes de placas são gerenciados
+          abaixo.
         </p>
       </section>
       <section className="panel board-section">
         <div className="section-heading">
           <div>
+            <span className="eyebrow">BOARD MANAGER URLS</span>
+            <h2>FONTES ADICIONAIS DE PLACAS</h2>
+          </div>
+        </div>
+        <p className="muted">
+          Adicione os índices das famílias que deseja usar. Fontes personalizadas exigem confirmação e podem
+          fornecer compiladores executáveis. Apenas URLs HTTPS, sem credenciais.
+        </p>
+        <div className="toolbar">
+          {suggestedBoardIndexes.map((source) => (
+            <Button
+              key={source.name}
+              variant="outline"
+              disabled={w.busy || urls.includes(source.url) || urls.length >= 20}
+              onClick={() => setUrls((current) => [...current, source.url])}
+            >
+              Adicionar {source.name}
+            </Button>
+          ))}
+        </div>
+        <div className="index-url-list">
+          {urls.map((url, index) => (
+            <div className="index-url-row" key={index}>
+              <label>
+                URL do índice {index + 1}
+                <Input
+                  aria-label={`URL do índice ${index + 1}`}
+                  value={url}
+                  disabled={w.busy}
+                  onChange={(event) =>
+                    setUrls((current) =>
+                      current.map((value, position) => (position === index ? event.target.value : value)),
+                    )
+                  }
+                />
+              </label>
+              <Button
+                variant="ghost"
+                aria-label={`Remover URL ${index + 1}`}
+                disabled={w.busy}
+                onClick={() => setUrls((current) => current.filter((_, position) => position !== index))}
+              >
+                <Trash2 size={16} />
+              </Button>
+            </div>
+          ))}
+        </div>
+        <div className="toolbar">
+          <Button
+            variant="outline"
+            disabled={w.busy || urls.length >= 20}
+            onClick={() => setUrls((current) => [...current, ""])}
+          >
+            Adicionar URL personalizada
+          </Button>
+          <Button
+            disabled={w.busy || JSON.stringify(urls) === JSON.stringify(savedUrls)}
+            onClick={() =>
+              void w.perform(async () => {
+                const result = indexUrlsSchema.safeParse(urls);
+                if (!result.success)
+                  throw new Error(result.error.issues.map((issue) => issue.message).join(" "));
+                if (await w.api.setIndexUrls(result.data)) {
+                  const saved = await w.api.indexUrls();
+                  setUrls(saved);
+                  setSavedUrls(saved);
+                  w.setNotice("Fontes salvas. Atualize os índices para consultar os pacotes.");
+                }
+              })
+            }
+          >
+            Revisar e salvar fontes
+          </Button>
+          <Button variant="ghost" disabled={w.busy} onClick={() => setUrls(savedUrls)}>
+            Descartar alterações
+          </Button>
+        </div>
+      </section>
+      <section className="panel board-section">
+        <div className="section-heading">
+          <div>
             <span className="eyebrow">BOARD CORES</span>
-            <h2>CONTROLADORAS DISPONÍVEIS</h2>
+            <h2>PACOTES DE CONTROLADORAS</h2>
           </div>
           <ShieldCheck size={22} className="accent-text" />
         </div>
@@ -116,7 +225,7 @@ export function BoardManager() {
               aria-label="Pesquisar cores"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="arduino:avr"
+              placeholder="STM32, ESP32, Arduino…"
             />
           </label>
           <Button variant="outline" disabled={w.busy || !w.tool} type="submit">
@@ -129,45 +238,97 @@ export function BoardManager() {
             type="button"
             onClick={() =>
               void w.perform(async () => {
-                w.setCores(await w.api.cores(""));
-                await w.loadBoards();
+                setView("installed");
+                w.setCores(await w.api.cores(query));
               })
             }
           >
             Somente instalados
           </Button>
         </form>
-        {w.cores.length ? (
+        <label className="core-filter">
+          Mostrar pacotes
+          <select
+            aria-label="Filtrar pacotes"
+            value={view}
+            disabled={w.busy}
+            onChange={(event) => setView(event.target.value as typeof view)}
+          >
+            <option value="all">Todos</option>
+            <option value="installed">Instalados</option>
+            <option value="available">Disponíveis para instalar</option>
+          </select>
+        </label>
+        {visibleCores.length ? (
           <div className="workshop-table">
             <table>
               <thead>
                 <tr>
                   <th>Core</th>
                   <th>Instalada</th>
-                  <th>Mais recente no índice</th>
+                  <th>Versão disponível</th>
                   <th>Ação</th>
                 </tr>
               </thead>
               <tbody>
-                {w.cores.map((core) => (
+                {visibleCores.map((core) => (
                   <tr key={core.id}>
                     <td>
                       <strong>{core.name}</strong>
                       <code>{core.id}</code>
                     </td>
                     <td>{core.installed || "Não instalado"}</td>
-                    <td>{core.latest || "Não informado"}</td>
+                    <td>
+                      <select
+                        aria-label={`Versão de ${core.id}`}
+                        disabled={w.busy}
+                        value={versions[core.id] ?? core.latest ?? core.versions[0] ?? ""}
+                        onChange={(event) =>
+                          setVersions((current) => ({ ...current, [core.id]: event.target.value }))
+                        }
+                      >
+                        {core.versions.map((version) => (
+                          <option value={version} key={version}>
+                            {version}
+                            {version === core.latest ? " · mais recente" : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
                     <td>
                       <Button
                         variant="outline"
                         size="sm"
-                        disabled={w.busy || !core.latest}
-                        onClick={() => {
-                          setSpec(`${core.id}@${core.latest}`);
-                        }}
+                        disabled={w.busy || !(versions[core.id] ?? core.latest)}
+                        onClick={() =>
+                          void w.perform(() => changeCore(`${core.id}@${versions[core.id] ?? core.latest}`))
+                        }
                       >
-                        Selecionar versão
+                        {core.installed
+                          ? core.installed === (versions[core.id] ?? core.latest)
+                            ? "Reinstalar"
+                            : "Atualizar / trocar versão"
+                          : "Instalar"}
                       </Button>
+                      {core.installed && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={w.busy}
+                          onClick={() =>
+                            void w.perform(async () => {
+                              showPackageConsole();
+                              if (await w.api.removeCore(core.id)) {
+                                w.setCores(await w.api.cores(query));
+                                w.setNotice(`Core ${core.id} removido.`);
+                              }
+                            })
+                          }
+                        >
+                          <Trash2 size={14} />
+                          Remover
+                        </Button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -175,25 +336,23 @@ export function BoardManager() {
             </table>
           </div>
         ) : (
-          <p className="muted">Consulte o índice ou as instalações locais. Nenhum resultado é presumido.</p>
+          <p className="muted">
+            Nenhum pacote neste filtro. Atualize os índices e adicione a fonte da família desejada. Detectar o
+            CLI não instala controladoras.
+          </p>
         )}
         <form
           className="search-row install-row"
           onSubmit={(event) => {
             event.preventDefault();
-            void w.perform(async () => {
-              if (await w.api.installCore(spec)) {
-                w.setNotice(`Core ${spec} instalado.`);
-                await w.loadBoards();
-                w.setCores(await w.api.cores(query));
-              }
-            });
+            void w.perform(() => changeCore(spec));
           }}
         >
           <label>
             Core e versão explícita
             <Input
               aria-label="Core e versão"
+              placeholder="Pacote e versão do índice"
               value={spec}
               onChange={(event) => setSpec(event.target.value)}
             />
@@ -262,6 +421,7 @@ export function BoardManager() {
           onSubmit={(event) => {
             event.preventDefault();
             void w.perform(async () => {
+              showPackageConsole();
               if (await w.api.installLibrary(librarySpec)) {
                 w.setNotice(`Biblioteca ${librarySpec} instalada.`);
                 w.setLibraries(await w.api.libraries(libraryQuery));

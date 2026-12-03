@@ -1,32 +1,47 @@
-# Toolchain Manager
+# Toolchain e Board Manager
 
-## Funcional agora
+## Executável externo
 
-- Detecta arduino-cli em entradas absolutas do PATH e no local habitual do Windows; também permite selecionar explicitamente seu executável por diálogo nativo.
-- Consulta versão real, calcula SHA-256 e impede executar uma ferramenta modificada desde a detecção. Esse hash identifica o arquivo local; não prova por si só a autenticidade da origem.
-- Caminho escolhido é persistido em `<userData>/workshop/arduino/tool.json`. A seleção de executável exige confirmação nativa antes de consultar a versão.
-- Configuração JSON compatível com YAML é gerada em arduino-cli.yaml, com diretórios data/downloads/sketchbook separados da instalação pessoal do Arduino. Variáveis ARDUINO_* herdadas são removidas ao executar comandos para evitar redirecionamentos da configuração.
-- Atualização explícita dos índices oficiais, consulta de cores instalados/disponíveis, placas e FQBN, instalação de core com versão explícita e confirmação nativa.
-- Bibliotecas: consulta instalada/pesquisa no índice, seleção de versão e instalação após confirmação. Dependências ficam no sketchbook isolado; remoção e atualização automática não estão disponíveis.
-- Instalações de core usam `--skip-post-install --skip-pre-uninstall --no-overwrite`. Nenhum instalador de driver é chamado pelo Hub.
+O Hub detecta Arduino CLI em PATH absoluto, configuração salva e local habitual do Windows, ou permite seleção manual confirmada. Consulta versão real e SHA-256; reconfere o hash antes de executar. O hash detecta troca local, não autentica o fornecedor. O CLI não é embutido nem removido pelo aplicativo. Instalar/remover o próprio CLI, gerenciar várias versões paralelas e atualizar automaticamente continuam futuros.
 
-O CLI pode baixar ferramentas auxiliares builtin ao inicializar índices ou instalar cores. Isso é mostrado no console e ocorre após a ação explícita do usuário; não é uma instalação automática de todas as toolchains. A primeira execução de consultas sem índices pode falhar e pedir atualização. O Hub não adiciona URLs de pacotes arbitrárias nesta fase.
+## Armazenamento isolado
 
-## Contratos futuros
+- `<userData>/workshop/arduino/arduino-cli.yaml`: configuração JSON compatível com YAML, controlada pelo Hub.
+- `arduino/tool.json`: caminho escolhido da ferramenta.
+- `<userData>/workshop/d/`: índices, cores e compiladores.
+- `arduino/downloads/` e `arduino/sketchbook/`: cache e bibliotecas.
 
-ToolchainProvider define detecção/diagnóstico. ManagedToolchainInstaller prepara install(version, expectedSha256) e removeManaged(version). Não há implementação de instalação/remoção gerenciada do próprio CLI, seleção paralela de versões, catálogo de binários ou atualização automática. Instalações externas nunca devem ser removidas pelo Hub. Uma implementação futura deve fixar versão, fonte oficial, SHA-256 e manifesto de posse, e confirmar download/remoção.
+O diretório de pacotes foi encurtado porque GCC no Windows pode ignorar includes com caminhos expandidos acima do limite legado. Ao inicializar, uma instalação anterior em arduino/data é movida para workshop/d quando este ainda não existe. Se ambas existem e a origem contém dados, o Hub interrompe a migração com erro; não mescla nem apaga pacotes. Configuração de URLs inválida não é silenciosamente sobrescrita. Caminhos excessivamente longos ainda podem exigir um perfil mais curto.
 
-## Fontes e licenças
+## Additional Board Manager URLs
 
-| Ferramenta | Fonte | Estado | Licença |
-|---|---|---|---|
-| Arduino CLI | [arduino/arduino-cli](https://github.com/arduino/arduino-cli) | Executada externamente | GPL-3.0 |
-| PlatformIO Core | [platformio/platformio-core](https://github.com/platformio/platformio-core) | Contrato futuro | Apache-2.0 |
-| esptool | [espressif/esptool](https://github.com/espressif/esptool) | Futuro flash adapter | GPL-2.0-or-later |
-| CMake, Make, ARM GNU | Projetos oficiais de cada ferramenta | Não integrados | Rever versões/componentes antes de redistribuir |
+A UI permite adicionar, editar e remover até 20 URLs únicas, HTTPS, sem credenciais ou fragmento. Sugestões oficiais, ativadas somente pelo usuário:
 
-O CLI, cores e compiladores não são incluídos no executável MIT do Hub. A validação autorizada usou o ZIP oficial Arduino CLI 1.6.0 Windows x64, conferido contra 1.6.0-checksums.txt da mesma release, e Arduino AVR Boards 1.8.6, com downloads e checksums administrados pelo CLI. A comparação com checksum publicado detecta corrupção; não substitui verificação criptográfica independente da identidade do fornecedor.
+- STM32duino: https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json
+- ESP32: https://espressif.github.io/arduino-esp32/package_esp32_index.json
 
-Redistribuir GPL exige preservar licença/avisos e cumprir os termos de fornecimento do código-fonte correspondente; Apache-2.0 exige avisos aplicáveis e NOTICE quando fornecido. Avalie os componentes exatos de cada release, em vez de atribuir a licença MIT do Hub a executáveis externos. Firmware gerado pode incorporar core e bibliotecas com licenças próprias: o núcleo Arduino AVR inclui LGPL-2.1-or-later, e as obrigações devem ser verificadas antes de distribuir firmware e objetos resultantes. Não há reclassificação automática de licenças pelo Workshop.
+Salvar a lista exige confirmação nativa, inclusive para uma URL personalizada. Persiste em board_manager.additional_urls, sem ser apagada por detect/use/reinício. Salvar não instala pacotes; use Atualizar índices para atualizar core/lib e as fontes configuradas. Remover uma URL não desinstala cores já instalados e não garante remoção imediata do cache de índices do CLI. Nenhuma URL é carregada como script pelo renderer.
 
-Referências primárias: [licença Arduino CLI](https://github.com/arduino/arduino-cli/blob/master/LICENSE.txt), [licença PlatformIO](https://github.com/platformio/platformio-core/blob/develop/LICENSE), [licença esptool](https://github.com/espressif/esptool/blob/master/LICENSE), [Arduino AVR headers](https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/Arduino.h).
+## Pacotes e versões
+
+Core list identifica instalações; core search --all consulta releases reais dos índices. A UI distingue todos, instalados e disponíveis para instalar, permite pesquisar e escolher versões. Instalar, atualizar/trocar versão e remover exigem confirmação. Core install usa versão explícita e --skip-post-install --skip-pre-uninstall. A antiga flag --no-overwrite foi removida porque impede substituir plataformas instaladas. Core uninstall também ignora esses scripts. Nenhum driver é instalado e nenhuma placa é gravada.
+
+O evento boards-changed atualiza as placas do Workshop ao final da operação. Caso instalação/remoção falhe parcialmente, também solicita atualização. Bibliotecas mantêm pesquisa/listagem/instalação com versão e confirmação; remoção de bibliotecas não foi implementada.
+
+Consultas JSON não imprimem respostas no console. O executor retém até 32 Mi caracteres por stream para consultas e rejeita truncamento explicitamente; demais processos retêm caudas limitadas. Operações de pacote transmitem stdout/stderr reais ao console de pacotes, incluindo o progresso que o CLI emitir. Não há barra com percentuais estimados. Compilação e exportações de log têm canais separados.
+
+## Opções das placas
+
+Board listall lista somente placas dos cores instalados; `{}` sem cores resulta em lista vazia, não dados inventados. O Workshop explica esse estado e oferece Abrir Board Manager.
+
+Board details --fqbn fornece config_options, labels, valores e seleção. O renderer cria seletores a partir desses metadados, atualiza a consulta após mudanças e mostra FQBN somente leitura. O main valida cada chave/valor antes do build. Modelo, USB e Upload method são configurações do core; não habilitam upload. Não há FQBN fixo de produção para STM32 ou ESP32.
+
+## Limites de confiança e licenças
+
+Configurar uma fonte não autentica seu conteúdo. Cores, compiladores e hooks de build podem executar código com permissões do usuário; Workspace Trust e confirmação de instalação continuam obrigatórios. Não existe sandbox de compiladores. Execução usa arrays e shell=false; remove ARDUINO_* e NODE_OPTIONS herdados.
+
+Arduino CLI é GPL-3.0, executado externamente. Cores, bibliotecas e compiladores preservam suas próprias licenças; não são relicenciados pela licença MIT do Hub e não entram na distribuição. Antes de redistribuir qualquer firmware/toolchain, confira os componentes exatos, seus avisos e obrigações de fonte correspondente.
+
+## Validação
+
+Resultado real STM32 e procedimento reproduzível: [BOARD_MANAGER_VALIDATION.md](BOARD_MANAGER_VALIDATION.md). Histórico AVR: [WORKSHOP_VALIDATION.md](WORKSHOP_VALIDATION.md). ESP32 possui fonte sugerida e aparece nos índices; instalação/compilação ESP32 não foi validada nesta tarefa.

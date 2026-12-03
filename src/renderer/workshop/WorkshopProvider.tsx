@@ -1,6 +1,7 @@
-import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import type {
   Board,
+  BoardDetails,
   BuildResult,
   Core,
   DiscoveryResult,
@@ -11,6 +12,7 @@ import type {
   ToolInfo,
   WorkshopEvent,
 } from "../../shared/workshop";
+import { configuredFqbn } from "../../shared/workshop";
 
 export type EditorTab = SourceFile & { saved: string };
 function useWorkshopState() {
@@ -19,12 +21,16 @@ function useWorkshopState() {
   const [tabs, setTabs] = useState<EditorTab[]>([]);
   const [activeFile, setActiveFile] = useState("");
   const [boards, setBoards] = useState<Board[]>([]);
+  const [boardDetails, setBoardDetails] = useState<BoardDetails | null>(null);
+  const [boardsLoaded, setBoardsLoaded] = useState(false);
+  const [boardRevision, setBoardRevision] = useState(0);
   const [cores, setCores] = useState<Core[]>([]);
   const [libraries, setLibraries] = useState<Library[]>([]);
   const [discovery, setDiscovery] = useState<DiscoveryResult>({ ports: [], devices: [], warnings: [] });
   const [serialPath, setSerialPath] = useState<string | null>(null);
   const [records, setRecords] = useState<SerialRecord[]>([]);
   const [logs, setLogs] = useState<Extract<WorkshopEvent, { type: "log" }>[]>([]);
+  const [packageLogs, setPackageLogs] = useState<Extract<WorkshopEvent, { type: "log" }>[]>([]);
   const [lastBuild, setLastBuild] = useState<BuildResult | null>(null);
   const [pending, setPending] = useState(0);
   const [error, setError] = useState("");
@@ -32,7 +38,7 @@ function useWorkshopState() {
   const [fqbn, setFqbn] = useState("");
   const [configuration, setConfiguration] = useState<"release" | "debug">("release");
   const api = window.workshop;
-  const perform = async <T,>(task: () => Promise<T>): Promise<T | undefined> => {
+  const perform = useCallback(async <T,>(task: () => Promise<T>): Promise<T | undefined> => {
     setError("");
     setNotice("");
     setPending((n) => n + 1);
@@ -44,20 +50,22 @@ function useWorkshopState() {
     } finally {
       setPending((n) => n - 1);
     }
-  };
+  }, []);
   useEffect(() => {
     if (!api) {
       setError("O Workshop requer o aplicativo Electron. Abra com npm run dev ou npm start.");
       return;
     }
     const unsubscribe = api.onEvent((event) => {
-      if (event.type === "log")
-        setLogs((rows) => {
+      if (event.type === "log") {
+        const append = event.channel === "packages" ? setPackageLogs : setLogs;
+        append((rows) => {
           const next = [...rows.slice(-599), event];
           let size = next.reduce((sum, row) => sum + row.text.length, 0);
           while (size > 1024 * 1024 && next.length > 1) size -= next.shift()?.text.length ?? 0;
           return next;
         });
+      } else if (event.type === "boards-changed") setBoardRevision((revision) => revision + 1);
       else if (event.type === "serial")
         setRecords((rows) => {
           const next = [...rows.slice(-1999), event.record];
@@ -92,16 +100,33 @@ function useWorkshopState() {
       .dirty(tabs.filter((tab) => tab.text !== tab.saved).map((tab) => tab.path))
       .catch((cause) => setError(cause.message));
   }, [tabs]);
-  const loadBoards = async () => {
+  const selectBoard = useCallback(async (fqbn: string) => {
+    setBoardDetails(null);
+    setFqbn("");
+    if (!fqbn) return;
+    const details = await api.boardDetails(fqbn);
+    setBoardDetails(details);
+    setFqbn(configuredFqbn(details));
+  }, []);
+  const loadBoards = useCallback(async () => {
     const rows = await api.boards();
     setBoards(rows);
-    setFqbn((current) =>
-      rows.some((row) => row.fqbn === current.split(":").slice(0, 3).join(":"))
-        ? current
-        : (rows[0]?.fqbn ?? ""),
-    );
+    setBoardsLoaded(true);
+    const selected = rows.some((row) => row.fqbn === fqbn.split(":").slice(0, 3).join(":"))
+      ? fqbn
+      : (rows[0]?.fqbn ?? "");
+    await selectBoard(selected);
     return rows;
-  };
+  }, [fqbn, selectBoard]);
+  useEffect(() => {
+    if (boardRevision && pending === 0) {
+      setBoardRevision(0);
+      setPending((count) => count + 1);
+      void loadBoards()
+        .catch((cause) => setError(cause instanceof Error ? cause.message : String(cause)))
+        .finally(() => setPending((count) => count - 1));
+    }
+  }, [boardRevision, pending, loadBoards]);
   const acceptProject = async (next: Project | null) => {
     if (!next) return;
     setProject(next);
@@ -162,6 +187,12 @@ function useWorkshopState() {
     activeFile,
     setActiveFile,
     boards,
+    boardDetails,
+    boardsLoaded,
+    selectBoard,
+    changeBoardOption: async (id: string, value: string) => {
+      if (boardDetails) await selectBoard(configuredFqbn(boardDetails, { [id]: value }));
+    },
     loadBoards,
     cores,
     setCores,
@@ -174,6 +205,8 @@ function useWorkshopState() {
     setRecords,
     logs,
     setLogs,
+    packageLogs,
+    setPackageLogs,
     lastBuild,
     busy: pending > 0,
     error,

@@ -46,3 +46,13 @@ Builds ficam em `builds/<UUID>`, separados dos projetos. Exportação cria uma s
 O empacotamento usa `npmRebuild: false`: SerialPort, node-hid e USB fornecem prebuilds Node-API compatíveis com o Windows x64/Electron validado. Recompilar via node-gyp não é necessário para esses binários e falhou no ambiente atual (caminho com espaços e incompatibilidade da API tar 8 no fluxo de headers). O pacote deve ser validado novamente para outra arquitetura; esta configuração não promete compilar módulos nativos do zero. Não foram instalados Visual Studio Build Tools ou drivers para contornar o problema.
 
 Editor: 2 MiB por arquivo, 100 abas, árvore de 2.000 arquivos/12 níveis. Inspeção para build: até 10.000 diretórios/20 níveis. Captura de cada stream de processo: cauda de até 4 Mi caracteres; log geral de sessão: 2 Mi caracteres; UI: até 600 eventos/1 Mi caracteres. Serial: até 2.000 registros/524.288 caracteres, com exportação do buffer retido. Logs de build maiores que os limites são truncados; não há terminal interativo ou execução livre de comandos.
+
+## Board Manager multi-família
+
+A configuração e tool.json permanecem em `<userData>/workshop/arduino/`; índices, cores e compiladores usam `<userData>/workshop/d/`. Downloads e sketchbook continuam em arduino/. A inicialização migra arduino/data para d por rename quando o destino não existe; não mescla dois diretórios existentes. O caminho mais curto reduz falhas do GCC no Windows ao expandir caminhos de includes. Instalações externas não são tocadas.
+
+URLs adicionais são persistidas em board_manager.additional_urls e preservadas em detect/use/reinício. O main valida a lista e pede confirmação antes de salvá-la. Os pacotes incluem versões reais consultadas com core search --all; core install instala ou troca uma versão com confirmação e sem --no-overwrite; core uninstall remove com confirmação. Scripts de instalação/pré-remoção continuam bloqueados.
+
+`boardDetails` normaliza config_options de board details --fqbn. O renderer compõe o FQBN com opções retornadas, consulta novamente após cada alteração e o build valida essas opções no main. O evento boards-changed invalida a lista após instalação/remoção, inclusive tentativas que falharam parcialmente; o provider atualiza as placas ao terminar a operação atual.
+
+Eventos de log têm channel build ou packages. JSON de consultas permanece interno, limitado a 32 Mi caracteres por stream com erro explícito se truncado. Consoles e exportações são separados; mensagens de download/instalação são as saídas reais do CLI, sem percentuais estimados.

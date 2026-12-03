@@ -46,3 +46,7 @@ Vitest valida a fronteira de dados, contraste, armazenamento, filesystem do Work
 ## DSW Workshop
 
 Consulte [WORKSHOP_ARCHITECTURE.md](docs/WORKSHOP_ARCHITECTURE.md), [BUILD_ADAPTERS.md](docs/BUILD_ADAPTERS.md), [TOOLCHAIN_MANAGER.md](docs/TOOLCHAIN_MANAGER.md), [FLASH_ADAPTERS.md](docs/FLASH_ADAPTERS.md), [WORKSPACE_SECURITY.md](docs/WORKSPACE_SECURITY.md) e [roadmap](docs/EMBEDDED_DEVELOPMENT_ROADMAP.md). Os serviços ficam em src/main/workshop, contratos em src/shared/workshop.ts e a UI em src/renderer/workshop. A fundação visual da Phase 01 foi preservada.
+
+## Board Manager multi-família
+
+URLs adicionais, versões dos pacotes e opções de placa reais são contratos tipados do Workshop. Configuração em workshop/arduino, dados dos pacotes em workshop/d (migração sem mesclar), logs build/packages separados. Consulte docs/TOOLCHAIN_MANAGER.md e docs/BOARD_MANAGER_VALIDATION.md. Nenhuma API de upload foi adicionada.

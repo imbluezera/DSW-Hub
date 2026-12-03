@@ -1,0 +1,670 @@
+{
+  "fqbn": "STMicroelectronics:stm32:GenF4",
+  "name": "Generic STM32F4 series",
+  "config_options": [
+    {
+      "option": "pnum",
+      "option_label": "Board part number",
+      "values": [
+        {
+          "value": "FEATHER_F405",
+          "value_label": "Adafruit Feather STM32F405",
+          "selected": true
+        },
+        {
+          "value": "BLACK_F407VE",
+          "value_label": "Black F407VE"
+        },
+        {
+          "value": "BLACK_F407VG",
+          "value_label": "Black F407VG"
+        },
+        {
+          "value": "BLACK_F407ZE",
+          "value_label": "Black F407ZE"
+        },
+        {
+          "value": "BLACK_F407ZG",
+          "value_label": "Black F407ZG"
+        },
+        {
+          "value": "BLACKPILL_F401CC",
+          "value_label": "BlackPill F401CC"
+        },
+        {
+          "value": "BLACKPILL_F401CE",
+          "value_label": "BlackPill F401CE"
+        },
+        {
+          "value": "BLACKPILL_F411CE",
+          "value_label": "BlackPill F411CE (HSE 25Mhz)"
+        },
+        {
+          "value": "BLACKPILL_F411CE_8M",
+          "value_label": "BlackPill F411CE (HSE 8Mhz)"
+        },
+        {
+          "value": "BLUE_F407VE_MINI",
+          "value_label": "Blue F407VE mini"
+        },
+        {
+          "value": "CoreBoard_F401RC",
+          "value_label": "Core board F401RCT6"
+        },
+        {
+          "value": "DIYMORE_F407VGT",
+          "value_label": "DIYMORE STM32F407VGT"
+        },
+        {
+          "value": "FK407M1",
+          "value_label": "FK407M1 STM32F407VET"
+        },
+        {
+          "value": "THUNDERPACK_F411",
+          "value_label": "ThunderPack v1.1+"
+        },
+        {
+          "value": "VCCGND_F407ZG_MINI",
+          "value_label": "VCCGND F407ZGT6 Mini"
+        },
+        {
+          "value": "GENERIC_F401CBUX",
+          "value_label": "Generic F401CBUx"
+        },
+        {
+          "value": "GENERIC_F401CBYX",
+          "value_label": "Generic F401CBYx"
+        },
+        {
+          "value": "GENERIC_F401CCFX",
+          "value_label": "Generic F401CCFx"
+        },
+        {
+          "value": "GENERIC_F401CCUX",
+          "value_label": "Generic F401CCUx"
+        },
+        {
+          "value": "GENERIC_F401CCYX",
+          "value_label": "Generic F401CCYx"
+        },
+        {
+          "value": "GENERIC_F401CDUX",
+          "value_label": "Generic F401CDUx"
+        },
+        {
+          "value": "GENERIC_F401CDYX",
+          "value_label": "Generic F401CDYx"
+        },
+        {
+          "value": "GENERIC_F401CEUX",
+          "value_label": "Generic F401CEUx"
+        },
+        {
+          "value": "GENERIC_F401CEYX",
+          "value_label": "Generic F401CEYx"
+        },
+        {
+          "value": "GENERIC_F401RBTX",
+          "value_label": "Generic F401RBTx"
+        },
+        {
+          "value": "GENERIC_F401RCTX",
+          "value_label": "Generic F401RCTx"
+        },
+        {
+          "value": "GENERIC_F401RDTX",
+          "value_label": "Generic F401RDTx"
+        },
+        {
+          "value": "GENERIC_F401RETX",
+          "value_label": "Generic F401RETx"
+        },
+        {
+          "value": "GENERIC_F401VBTX",
+          "value_label": "Generic F401VBTx"
+        },
+        {
+          "value": "GENERIC_F401VCTX",
+          "value_label": "Generic F401VCTx"
+        },
+        {
+          "value": "GENERIC_F401VDTX",
+          "value_label": "Generic F401VDTx"
+        },
+        {
+          "value": "GENERIC_F401VETX",
+          "value_label": "Generic F401VETx"
+        },
+        {
+          "value": "GENERIC_F405RGTX",
+          "value_label": "Generic F405RGTx"
+        },
+        {
+          "value": "GENERIC_F407IEHX",
+          "value_label": "Generic F407IEHx"
+        },
+        {
+          "value": "GENERIC_F407IETX",
+          "value_label": "Generic F407IETx"
+        },
+        {
+          "value": "GENERIC_F407IGHX",
+          "value_label": "Generic F407IGHx"
+        },
+        {
+          "value": "GENERIC_F407IGTX",
+          "value_label": "Generic F407IGTx"
+        },
+        {
+          "value": "GENERIC_F407VETX",
+          "value_label": "Generic F407VETx"
+        },
+        {
+          "value": "GENERIC_F407VGTX",
+          "value_label": "Generic F407VGTx"
+        },
+        {
+          "value": "GENERIC_F407ZETX",
+          "value_label": "Generic F407ZETx"
+        },
+        {
+          "value": "GENERIC_F407ZGTX",
+          "value_label": "Generic F407ZGTx"
+        },
+        {
+          "value": "GENERIC_F410C8TX",
+          "value_label": "Generic F410C8Tx"
+        },
+        {
+          "value": "GENERIC_F410C8UX",
+          "value_label": "Generic F410C8Ux"
+        },
+        {
+          "value": "GENERIC_F410CBTX",
+          "value_label": "Generic F410CBTx"
+        },
+        {
+          "value": "GENERIC_F410CBUX",
+          "value_label": "Generic F410CBUx"
+        },
+        {
+          "value": "GENERIC_F410R8IX",
+          "value_label": "Generic F410R8Ix"
+        },
+        {
+          "value": "GENERIC_F410R8TX",
+          "value_label": "Generic F410R8Tx"
+        },
+        {
+          "value": "GENERIC_F410RBIX",
+          "value_label": "Generic F410RBIx"
+        },
+        {
+          "value": "GENERIC_F410RBTX",
+          "value_label": "Generic F410RBTx"
+        },
+        {
+          "value": "GENERIC_F410T8YX",
+          "value_label": "Generic F410T8Yx"
+        },
+        {
+          "value": "GENERIC_F410TBYX",
+          "value_label": "Generic F410TBYx"
+        },
+        {
+          "value": "GENERIC_F411CCUX",
+          "value_label": "Generic F411CCUx"
+        },
+        {
+          "value": "GENERIC_F411CCYX",
+          "value_label": "Generic F411CCYx"
+        },
+        {
+          "value": "GENERIC_F411CEUX",
+          "value_label": "Generic F411CEUx"
+        },
+        {
+          "value": "GENERIC_F411CEYX",
+          "value_label": "Generic F411CEYx"
+        },
+        {
+          "value": "GENERIC_F411RCTX",
+          "value_label": "Generic F411RCTx"
+        },
+        {
+          "value": "GENERIC_F411RETX",
+          "value_label": "Generic F411RETx"
+        },
+        {
+          "value": "GENERIC_F411VCTX",
+          "value_label": "Generic F411VCTx"
+        },
+        {
+          "value": "GENERIC_F411VETX",
+          "value_label": "Generic F411VETx"
+        },
+        {
+          "value": "GENERIC_F412CEUX",
+          "value_label": "Generic F412CEUx"
+        },
+        {
+          "value": "GENERIC_F412CGUX",
+          "value_label": "Generic F412CGUx"
+        },
+        {
+          "value": "GENERIC_F412RETX",
+          "value_label": "Generic F412RETx"
+        },
+        {
+          "value": "GENERIC_F412REYX",
+          "value_label": "Generic F412REYx"
+        },
+        {
+          "value": "GENERIC_F412REYXP",
+          "value_label": "Generic F412REYxP"
+        },
+        {
+          "value": "GENERIC_F412RGTX",
+          "value_label": "Generic F412RGTx"
+        },
+        {
+          "value": "GENERIC_F412RGYX",
+          "value_label": "Generic F412RGYx"
+        },
+        {
+          "value": "GENERIC_F412RGYXP",
+          "value_label": "Generic F412RGYxP"
+        },
+        {
+          "value": "GENERIC_F412ZEJX",
+          "value_label": "Generic F412ZEJx"
+        },
+        {
+          "value": "GENERIC_F412ZETX",
+          "value_label": "Generic F412ZETx"
+        },
+        {
+          "value": "GENERIC_F412ZGJX",
+          "value_label": "Generic F412ZGJx"
+        },
+        {
+          "value": "GENERIC_F412ZGTX",
+          "value_label": "Generic F412ZGTx"
+        },
+        {
+          "value": "GENERIC_F413CGUX",
+          "value_label": "Generic F413CGUx"
+        },
+        {
+          "value": "GENERIC_F413CHUX",
+          "value_label": "Generic F413CHUx"
+        },
+        {
+          "value": "GENERIC_F413RGTX",
+          "value_label": "Generic F413RGTx"
+        },
+        {
+          "value": "GENERIC_F413RHTX",
+          "value_label": "Generic F413RHTx"
+        },
+        {
+          "value": "GENERIC_F413ZGJX",
+          "value_label": "Generic F413ZGJx"
+        },
+        {
+          "value": "GENERIC_F413ZGTX",
+          "value_label": "Generic F413ZGTx"
+        },
+        {
+          "value": "GENERIC_F413ZHJX",
+          "value_label": "Generic F413ZHJx"
+        },
+        {
+          "value": "GENERIC_F413ZHTX",
+          "value_label": "Generic F413ZHTx"
+        },
+        {
+          "value": "GENERIC_F415RGTX",
+          "value_label": "Generic F415RGTx"
+        },
+        {
+          "value": "GENERIC_F417IEHX",
+          "value_label": "Generic F417IEHx"
+        },
+        {
+          "value": "GENERIC_F417IETX",
+          "value_label": "Generic F417IETx"
+        },
+        {
+          "value": "GENERIC_F417IGHX",
+          "value_label": "Generic F417IGHx"
+        },
+        {
+          "value": "GENERIC_F417IGTX",
+          "value_label": "Generic F417IGTx"
+        },
+        {
+          "value": "GENERIC_F417VETX",
+          "value_label": "Generic F417VETx"
+        },
+        {
+          "value": "GENERIC_F417VGTX",
+          "value_label": "Generic F417VGTx"
+        },
+        {
+          "value": "GENERIC_F417ZETX",
+          "value_label": "Generic F417ZETx"
+        },
+        {
+          "value": "GENERIC_F417ZGTX",
+          "value_label": "Generic F417ZGTx"
+        },
+        {
+          "value": "GENERIC_F423CHUX",
+          "value_label": "Generic F423CHUx"
+        },
+        {
+          "value": "GENERIC_F423RHTX",
+          "value_label": "Generic F423RHTx"
+        },
+        {
+          "value": "GENERIC_F423ZHJX",
+          "value_label": "Generic F423ZHJx"
+        },
+        {
+          "value": "GENERIC_F423ZHTX",
+          "value_label": "Generic F423ZHTx"
+        },
+        {
+          "value": "GENERIC_F427ZGTX",
+          "value_label": "Generic F427ZGTx"
+        },
+        {
+          "value": "GENERIC_F427ZITX",
+          "value_label": "Generic F427ZITx"
+        },
+        {
+          "value": "GENERIC_F429ZETX",
+          "value_label": "Generic F429ZETx"
+        },
+        {
+          "value": "GENERIC_F429ZGTX",
+          "value_label": "Generic F429ZGTx"
+        },
+        {
+          "value": "GENERIC_F429ZGYX",
+          "value_label": "Generic F429ZGYx"
+        },
+        {
+          "value": "GENERIC_F429ZITX",
+          "value_label": "Generic F429ZITx"
+        },
+        {
+          "value": "GENERIC_F429ZIYX",
+          "value_label": "Generic F429ZIYx"
+        },
+        {
+          "value": "GENERIC_F437ZGTX",
+          "value_label": "Generic F437ZGTx"
+        },
+        {
+          "value": "GENERIC_F437ZITX",
+          "value_label": "Generic F437ZITx"
+        },
+        {
+          "value": "GENERIC_F439ZGTX",
+          "value_label": "Generic F439ZGTx"
+        },
+        {
+          "value": "GENERIC_F439ZGYX",
+          "value_label": "Generic F439ZGYx"
+        },
+        {
+          "value": "GENERIC_F439ZITX",
+          "value_label": "Generic F439ZITx"
+        },
+        {
+          "value": "GENERIC_F439ZIYX",
+          "value_label": "Generic F439ZIYx"
+        },
+        {
+          "value": "GENERIC_F446RCTX",
+          "value_label": "Generic F446RCTx"
+        },
+        {
+          "value": "GENERIC_F446RETX",
+          "value_label": "Generic F446RETx"
+        },
+        {
+          "value": "GENERIC_F446VCTX",
+          "value_label": "Generic F446VCTx"
+        },
+        {
+          "value": "GENERIC_F446VETX",
+          "value_label": "Generic F446VETx"
+        },
+        {
+          "value": "GENERIC_F446ZCHX",
+          "value_label": "Generic F446ZCHx"
+        },
+        {
+          "value": "GENERIC_F446ZCJX",
+          "value_label": "Generic F446ZCJx"
+        },
+        {
+          "value": "GENERIC_F446ZCTX",
+          "value_label": "Generic F446ZCTx"
+        },
+        {
+          "value": "GENERIC_F446ZEHX",
+          "value_label": "Generic F446ZEHx"
+        },
+        {
+          "value": "GENERIC_F446ZEJX",
+          "value_label": "Generic F446ZEJx"
+        },
+        {
+          "value": "GENERIC_F446ZETX",
+          "value_label": "Generic F446ZETx"
+        }
+      ]
+    },
+    {
+      "option": "xserial",
+      "option_label": "U(S)ART support",
+      "values": [
+        {
+          "value": "generic",
+          "value_label": "Enabled (generic 'Serial')",
+          "selected": true
+        },
+        {
+          "value": "none",
+          "value_label": "Enabled (no generic 'Serial')"
+        },
+        {
+          "value": "disabled",
+          "value_label": "Disabled (no Serial support)"
+        }
+      ]
+    },
+    {
+      "option": "usb",
+      "option_label": "USB support (if available)",
+      "values": [
+        {
+          "value": "none",
+          "value_label": "None",
+          "selected": true
+        },
+        {
+          "value": "CDCgen",
+          "value_label": "CDC (generic 'Serial' supersede U(S)ART)"
+        },
+        {
+          "value": "CDC",
+          "value_label": "CDC (no generic 'Serial')"
+        },
+        {
+          "value": "HID",
+          "value_label": "HID (keyboard and mouse)"
+        }
+      ]
+    },
+    {
+      "option": "xusb",
+      "option_label": "USB speed (if available)",
+      "values": [
+        {
+          "value": "FS",
+          "value_label": "Low/Full Speed",
+          "selected": true
+        },
+        {
+          "value": "HS",
+          "value_label": "High Speed"
+        },
+        {
+          "value": "HSFS",
+          "value_label": "High Speed in Full Speed mode"
+        }
+      ]
+    },
+    {
+      "option": "opt",
+      "option_label": "Optimize",
+      "values": [
+        {
+          "value": "osstd",
+          "value_label": "Smallest (-Os default)",
+          "selected": true
+        },
+        {
+          "value": "oslto",
+          "value_label": "Smallest (-Os) with LTO"
+        },
+        {
+          "value": "o1std",
+          "value_label": "Fast (-O1)"
+        },
+        {
+          "value": "o1lto",
+          "value_label": "Fast (-O1) with LTO"
+        },
+        {
+          "value": "o2std",
+          "value_label": "Faster (-O2)"
+        },
+        {
+          "value": "o2lto",
+          "value_label": "Faster (-O2) with LTO"
+        },
+        {
+          "value": "o3std",
+          "value_label": "Fastest (-O3)"
+        },
+        {
+          "value": "o3lto",
+          "value_label": "Fastest (-O3) with LTO"
+        },
+        {
+          "value": "ogstd",
+          "value_label": "Debug (-Og)"
+        },
+        {
+          "value": "o0std",
+          "value_label": "No Optimization (-O0)"
+        }
+      ]
+    },
+    {
+      "option": "dbg",
+      "option_label": "Debug symbols and core logs",
+      "values": [
+        {
+          "value": "none",
+          "value_label": "None",
+          "selected": true
+        },
+        {
+          "value": "enable_sym",
+          "value_label": "Symbols Enabled (-g)"
+        },
+        {
+          "value": "enable_log",
+          "value_label": "Core logs Enabled"
+        },
+        {
+          "value": "enable_all",
+          "value_label": "Core Logs and Symbols Enabled (-g)"
+        }
+      ]
+    },
+    {
+      "option": "rtlib",
+      "option_label": "C Runtime Library",
+      "values": [
+        {
+          "value": "nano",
+          "value_label": "Newlib Nano (default)",
+          "selected": true
+        },
+        {
+          "value": "nanofp",
+          "value_label": "Newlib Nano + Float Printf"
+        },
+        {
+          "value": "nanofs",
+          "value_label": "Newlib Nano + Float Scanf"
+        },
+        {
+          "value": "nanofps",
+          "value_label": "Newlib Nano + Float Printf/Scanf"
+        },
+        {
+          "value": "full",
+          "value_label": "Newlib Standard"
+        }
+      ]
+    },
+    {
+      "option": "upload_method",
+      "option_label": "Upload method",
+      "values": [
+        {
+          "value": "swdMethod",
+          "value_label": "STM32CubeProgrammer (SWD)",
+          "selected": true
+        },
+        {
+          "value": "jlinkMethod",
+          "value_label": "STM32CubeProgrammer (J-Link)"
+        },
+        {
+          "value": "serialMethod",
+          "value_label": "STM32CubeProgrammer (Serial)"
+        },
+        {
+          "value": "dfuMethod",
+          "value_label": "STM32CubeProgrammer (DFU)"
+        },
+        {
+          "value": "bmpMethod",
+          "value_label": "BMP (Black Magic Probe)"
+        },
+        {
+          "value": "hidMethod",
+          "value_label": "HID Bootloader 2.2"
+        },
+        {
+          "value": "OpenOCDSTLink",
+          "value_label": "OpenOCD STLink (SWD)"
+        },
+        {
+          "value": "OpenOCDDapLink",
+          "value_label": "OpenOCD DapLink (SWD)"
+        }
+      ]
+    }
+  ]
+}

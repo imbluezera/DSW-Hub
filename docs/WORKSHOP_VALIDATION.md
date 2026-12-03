@@ -1,5 +1,7 @@
 # Validação do DSW Workshop — Phase 02
 
+Este documento preserva a validação original. A evolução do Board Manager, o novo layout de dados de pacotes e a compilação real STM32 estão em [BOARD_MANAGER_VALIDATION.md](BOARD_MANAGER_VALIDATION.md); não confundir as contagens históricas abaixo com a suíte atual.
+
 Data: 3 de dezembro de 2026. Windows x64, Node 26.3.1, npm 11.16.0, Electron 45.6.0. Aplicativo v0.2.0.
 
 ## Ferramentas utilizadas

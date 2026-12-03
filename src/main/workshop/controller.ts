@@ -1,7 +1,12 @@
 import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
-import type { WorkshopEvent, WorkshopState } from "../../shared/workshop";
+import {
+  indexUrlsSchema,
+  type LogChannel,
+  type WorkshopEvent,
+  type WorkshopState,
+} from "../../shared/workshop";
 import { ArduinoBuildAdapter, BuildManager, type BuildRequest } from "./build-manager";
 import { HardwareDiscovery } from "./hardware";
 import { ProcessRunner } from "./process-runner";
@@ -24,19 +29,25 @@ export class WorkshopController {
   readonly serial: SerialMonitorService;
   readonly builds: BuildManager;
   private initialization: Promise<unknown> | null = null;
-  private logs = "";
+  private logs: Record<LogChannel, string> = { build: "", packages: "" };
   private operation = false;
   constructor(
     readonly dataRoot: string,
     readonly dialogs: NativeDialogs,
-    emit: (event: WorkshopEvent) => void,
+    private emit: (event: WorkshopEvent) => void,
   ) {
     this.runner = new ProcessRunner((event) => {
-      if (event.type === "log")
-        this.logs = `${this.logs}${event.time} [${event.stream}] ${event.text}`.slice(-2 * 1024 * 1024);
+      if (event.type === "log") {
+        const channel = event.channel ?? "build";
+        this.logs[channel] = `${this.logs[channel]}${event.time} [${event.stream}] ${event.text}`.slice(
+          -2 * 1024 * 1024,
+        );
+      }
       emit(event);
     });
-    this.toolchain = new ArduinoToolchain(join(dataRoot, "arduino"), this.runner);
+    // Keep GCC's expanded multilib include paths below Windows' legacy path limit.
+    // Configuration stays in arduino/; packages move together, never merge or delete.
+    this.toolchain = new ArduinoToolchain(join(dataRoot, "arduino"), this.runner, join(dataRoot, "d"));
     this.builds = new BuildManager(
       new ArduinoBuildAdapter(this.workspace, this.toolchain, join(dataRoot, "builds")),
     );
@@ -51,7 +62,12 @@ export class WorkshopController {
   }
   async initialize() {
     if (!this.initialization) this.initialization = this.toolchain.detect();
-    await this.initialization;
+    try {
+      await this.initialization;
+    } catch (error) {
+      this.initialization = null;
+      throw error;
+    }
   }
   async state(): Promise<WorkshopState> {
     await this.initialize();
@@ -137,7 +153,44 @@ export class WorkshopController {
         ))
       )
         return false;
-      await this.toolchain.installCore(spec);
+      try {
+        await this.toolchain.installCore(spec);
+      } finally {
+        this.emit({ type: "boards-changed" });
+      }
+      return true;
+    });
+  }
+  async setIndexUrls(urls: string[]) {
+    const parsed = indexUrlsSchema.parse(urls);
+    return this.exclusive(async () => {
+      if (
+        !(await this.dialogs.confirm(
+          "Fontes de placas",
+          "Salvar URLs adicionais de placas?",
+          `Os índices podem indicar downloads de compiladores e código executável. Confie apenas em fontes conhecidas.\n\n${parsed.join("\n") || "Nenhuma URL adicional."}\n\nSalvar não instala pacotes. Atualize os índices para consultar as fontes.`,
+        ))
+      )
+        return false;
+      await this.toolchain.setIndexUrls(parsed);
+      return true;
+    });
+  }
+  async removeCore(id: string) {
+    return this.exclusive(async () => {
+      if (
+        !(await this.dialogs.confirm(
+          "Remover core",
+          `Remover ${id}?`,
+          `O pacote e ferramentas que não forem mais usadas serão removidos somente do ambiente isolado ${this.toolchain.dataRoot}. Projetos e instalações externas serão preservados.`,
+        ))
+      )
+        return false;
+      try {
+        await this.toolchain.removeCore(id);
+      } finally {
+        this.emit({ type: "boards-changed" });
+      }
       return true;
     });
   }
@@ -176,13 +229,17 @@ export class WorkshopController {
     await copyFile(join(adapter.lastDirectory, "result.json"), join(directory, "result.json"));
     return directory;
   }
-  async exportLog(serial: boolean) {
+  async exportLog(serial: boolean, channel: LogChannel = "build") {
     const file = await this.dialogs.save(
-      serial ? "Exportar log serial" : "Exportar log da toolchain",
-      serial ? "dsw-serial.log" : "dsw-build.log",
+      serial
+        ? "Exportar log serial"
+        : channel === "packages"
+          ? "Exportar log de pacotes"
+          : "Exportar log de compilação",
+      serial ? "dsw-serial.log" : channel === "packages" ? "dsw-packages.log" : "dsw-build.log",
     );
     if (!file) return null;
-    const content = serial ? this.serial.log() : this.logs;
+    const content = serial ? this.serial.log() : this.logs[channel];
     await writeFile(file, content, "utf8");
     return file;
   }

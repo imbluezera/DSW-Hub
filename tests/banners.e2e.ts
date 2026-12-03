@@ -42,6 +42,7 @@ test("banner modes and automatic rotation", async () => {
     await page.getByLabel("Modo do banner").selectOption("rotation");
     await page.getByLabel("Intervalo de rotação").selectOption("5");
     await home();
+    await page.bringToFront();
     await page.locator(".topbar").hover();
     const initial = await page.locator(".hero h2").textContent();
     await expect(page.locator(".hero h2")).not.toHaveText(initial as string, { timeout: 7000 });

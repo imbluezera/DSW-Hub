@@ -2,7 +2,7 @@
 
 **Snapshot: 3 de dezembro de 2026. Versão declarada: 0.2.0.**
 
-Atualização para publicação: referências editoriais a outros produtos removidas; atribuições de licença e nomes de dependências preservados. Git inicializado na branch `main`; situação de publicação descrita na seção 13.
+Atualização: Board Manager multi-família, índices adicionais persistentes, versões e remoção de cores, opções reais de placas e logs separados. Compilação STM32F401CCU6 validada com CLI 1.5.1/core 3.1.0. Esta evolução integra a atualização de publicação em `main`, conforme seção 13.
 
 Documento para transferência de contexto técnico e de produto. Baseado na leitura do código, configurações, testes, documentação e evidências locais, com execução das verificações descritas na seção 10. Requisitos e interfaces futuras não são tratados como funcionalidades entregues. Caminhos são relativos à raiz do repositório; não representam arquivos incluídos integralmente no pacote de contexto.
 
@@ -14,7 +14,7 @@ Documento para transferência de contexto técnico e de produto. Baseado na leit
 | Versão/licença | `0.2.0`, MIT — `package.json`, `LICENSE` |
 | Objetivo | Aplicativo desktop para reunir projetos DIY de sim racing, personalização visual, desenvolvimento embarcado e, futuramente, configuração/distribuição de firmware e integração com dispositivos |
 | Produto funcional atual | Fundação visual personalizável + Workshop de arquivos/Arduino + Board Manager + descoberta nativa + Serial Monitor manual |
-| Maturidade | Fundação funcional de desenvolvimento, com validação automatizada e evidência anterior de compilação AVR real; ainda sem gravação de firmware ou configuração funcional de volantes/pedais |
+| Maturidade | Fundação funcional de desenvolvimento, com validação automatizada e compilações AVR e STM32 reais; ainda sem gravação de firmware ou configuração funcional de volantes/pedais |
 | Plataforma validada | Windows x64. Não há evidência equivalente para macOS/Linux/outras arquiteturas |
 | Backend remoto | Não existe servidor próprio, conta, autenticação, telemetria ou sincronização remota implementados |
 
@@ -60,6 +60,7 @@ O aplicativo executa um CLI externo para Arduino. CLI, cores e compiladores não
 │                                       WorkshopFeedback e CSS
 ├── tests/                               unitários, integração opt-in e E2E
 ├── fixtures/Blink/Blink.ino              sketch real de validação
+├── fixtures/metadata/                    opções reais STM32 3.1.0 para testes
 ├── scripts/                             validação Arduino e avisos de licença
 ├── docs/                                arquitetura/segurança/validação/roadmap
 ├── licenses/                            inventário e textos de licenças
@@ -96,12 +97,16 @@ O renderer é organizado como `ThemeProvider` → `WorkshopProvider` → `HashRo
 | Abas, busca/substituição, atalhos e proteção de rascunhos | Implementada e testada | `CodeEditor.tsx`, `WorkshopProvider.tsx`; Monaco e diálogos em E2E |
 | JSON validado por worker local; destaque lexical | Implementada e testada | `CodeEditor.tsx`; E2E verifica erro JSON real |
 | Workspace Trust e bloqueio de build não confiável | Implementada e testada | `workspace.ts`, `controller.ts`; testes de serviço e E2E |
-| Detecção/versão do Arduino CLI, core AVR/placas/FQBN | Implementada e testada | `toolchains.ts`; integração real anterior documentada, não repetida nesta tarefa |
+| Detecção/versão do Arduino CLI, cores AVR/STM32 e placas/FQBN | Implementada e testada | `toolchains.ts`; integrações reais CLI 1.5.1, core AVR 1.8.6 e STM32 3.1.0; E2E AVR com CLI 1.6.0 |
+| URLs adicionais: adicionar/editar/remover, sugestões e confirmação | Implementada e testada | `BoardManager.tsx`, schemas/IPC/controller; persistência, validação e consentimento em serviços e E2E |
+| Pesquisa, filtros instalado/disponível e seleção de versões | Implementada e testada | `core list` + `core search --all`, testes de parser e consulta real STM32/AVR |
+| Opções de placa e FQBN por metadados reais | Implementada e testada | `boardDetails`, `configuredFqbn`; BlackPill F401CC, USB e método do core exercitados em E2E |
 | Escolha manual do executável, guarda de hash alterado | Implementada, mas não testada | Código em `controller.ts`/`toolchains.ts`; sem teste específico identificado para esses caminhos |
 | Atualização dos índices pelo botão do Hub | Implementada, mas não testada | Comandos reais em `toolchains.ts`; não há teste específico completo dessa ação UI |
-| Instalar core com confirmação e versão | Implementada e testada | E2E opt-in anterior confirmou reinstalação AVR; não executado nesta rodada padrão |
+| Instalar/reinstalar core e atualizar placas automaticamente | Implementada e testada | Instalação real STM32 autorizada; reinstalação e evento boards-changed em E2E STM32/AVR |
+| Atualizar/trocar versão e remover core | Implementada e testada | Argumentos/consentimento/invalidação cobertos por testes de serviço; cancelamento de remoção em E2E. Não houve troca entre versões distintas ou remoção confirmada reais nesta tarefa |
 | Pesquisar/instalar bibliotecas com versão/consentimento | Implementada, mas não testada | `toolchains.ts`, `controller.ts`, `pages/BoardManager.tsx`; sem teste específico de instalação |
-| Build Arduino Release, erro/cancelamento, logs/memória/artefatos/exportação | Implementada e testada | `build-manager.ts`; evidências reais anteriores e testes opt-in presentes |
+| Build Arduino Release, erro/cancelamento, logs/memória/artefatos/exportação | Implementada e testada | `build-manager.ts`; AVR real repetido e STM32 real com/sem USB CDC; artefatos/memória verificados |
 | Build Arduino Debug | Implementada, mas não testada | Flag `--optimize-for-debug`; sem build Debug comprovado |
 | Project Mode | Parcialmente implementada | Detecta PlatformIO/CMake/Make e permite editar; não compila esses sistemas |
 | Flash Mode | Parcialmente implementada | Seleção BIN/HEX/ELF/UF2 e hash implementados, sem validação de compatibilidade ou gravação; inspeção sem teste específico |
@@ -196,19 +201,19 @@ Limites: 2 MiB por arquivo, 100 abas/paths dirty, listagem até 2.000 arquivos/1
 
 `ArduinoToolchain` detecta configuração salva, entradas absolutas de PATH e local habitual no Windows. Aceita executável `arduino-cli(.exe)`, consulta `version --json`, calcula SHA-256 e reconfere antes de executar. Escolha manual pede confirmação e persiste o caminho. Não impõe uma versão mínima homologada além de reconhecer versão numérica.
 
-O main gera configuração JSON compatível com YAML em `<userData>/workshop/arduino/arduino-cli.yaml`, com `data/`, `downloads/` e `sketchbook/` isolados; não aceita URLs adicionais e desabilita instalação insegura de bibliotecas. Não reutiliza automaticamente o sketchbook pessoal. Detectar CLI executa sua versão mesmo sem projeto confiável; seleção manual e descoberta automática têm políticas de confirmação diferentes.
+O main gera configuração JSON compatível com YAML em `<userData>/workshop/arduino/arduino-cli.yaml`. Os pacotes/índices ficam em `<userData>/workshop/d/`; downloads/sketchbook permanecem em arduino/. A migração antiga arduino/data → d preserva dados sem mesclar diretórios. additional_urls aceita até 20 fontes HTTPS únicas, sem credenciais/fragmentos, persistidas após confirmação; há sugestões STM32duino/ESP32. Instalação insegura de bibliotecas continua desabilitada. Não reutiliza automaticamente o sketchbook pessoal. Detectar CLI executa sua versão mesmo sem projeto confiável; seleção manual e descoberta automática têm políticas de confirmação diferentes.
 
-Operações reais: atualização de índices core/lib oficiais, `board listall`, core list/search, instalação fixada `id@versão`, library list/search/install fixada. `board listall` consulta definições instaladas, não dispositivos conectados. Core install usa `--skip-post-install --skip-pre-uninstall --no-overwrite`; confirmações padrão Cancelar informam download/destino. Bibliotecas/dependências ficam no sketchbook isolado. Não há remoção/atualização automática de core/lib ou drivers.
+Operações reais: atualização de índices core/lib e fontes configuradas, `board listall`, `board details`, core list/search --all, instalação/troca fixada `id@versão`, core uninstall, library list/search/install fixada. `board listall` consulta definições instaladas, não dispositivos conectados. Core install/uninstall usam `--skip-post-install --skip-pre-uninstall`; a antiga flag --no-overwrite foi removida para permitir atualização/troca; confirmações padrão Cancelar informam download/destino. Bibliotecas/dependências ficam no sketchbook isolado. Há remoção confirmada e troca manual de versão de core; não há atualização automática, remoção de bibliotecas ou instalação de drivers. Download exibe stdout/stderr reais em console de pacotes, sem percentuais fabricados. JSON é processado internamente, com mensagens resumidas.
 
 `ToolchainProvider` e `ManagedToolchainInstaller` são contratos, não um instalador de CLI funcional. `diagnose()` é diagnóstico básico da presença da ferramenta, sem API IPC própria nem auditoria completa do ambiente. Respostas externas JSON são interpretadas por helpers, não integralmente por schemas Zod de resposta.
 
 ### Compilação
 
-`ArduinoBuildAdapter` é a única implementação concreta. Exige confiança de sessão, projeto Arduino, sketch `<pasta>.ino`, ausência de dirty e inspeção adicional contra links (até 10.000 diretórios/20 níveis). Verifica base do FQBN contra placas instaladas. Executa CLI `compile --fqbn ... --build-path ... --warnings all --verbose`, acrescentando `--optimize-for-debug` para Debug. Não oferece argumentos livres.
+`ArduinoBuildAdapter` é a única implementação concreta. Exige confiança de sessão, projeto Arduino, sketch `<pasta>.ino`, ausência de dirty e inspeção adicional contra links (até 10.000 diretórios/20 níveis). Verifica base do FQBN contra placas instaladas e cada chave/valor de opção por board details. O renderer mostra seletores gerados pelos metadados e FQBN somente leitura; não há presets inventados. Após instalação/remoção, boards-changed atualiza as placas ao fim da operação. Executa CLI `compile --fqbn ... --build-path ... --warnings all --verbose`, acrescentando `--optimize-for-debug` para Debug. Não oferece argumentos livres.
 
 Builds usam `<userData>/workshop/builds/<UUID>`, separados do projeto. Resultado inclui status success/failed/cancelled, exit code, duração, FQBN, artefatos, diagnósticos e memória quando reconhecida. Só sucesso publica artefatos reais da raiz do build com extensões HEX/BIN/ELF/UF2/EEP/MAP. Grava `build.log` e `result.json`; exporta cópia em subpasta nova `dsw-build-<UUID>` escolhida pelo usuário. Exportação de log da toolchain usa buffer da sessão, podendo incluir várias operações, não apenas o último build.
 
-Memória é extraída de dois padrões textuais em inglês do formato AVR; cores com outra saída podem não mostrar indicadores. Diagnósticos reconhecem `arquivo:linha:coluna: error/warning`, até 500; caminhos fora do projeto não concedem acesso a arquivos externos. stdout/stderr ao vivo são reais, mas o log consolidado do resultado concatena stdout e stderr e perde a ordem relativa entre streams.
+Memória é extraída de dois padrões textuais em inglês emitidos por AVR e pelo STM32 testado; cores com outra saída podem não mostrar indicadores. Diagnósticos reconhecem `arquivo:linha:coluna: error/warning`, até 500; caminhos fora do projeto não concedem acesso a arquivos externos. stdout/stderr ao vivo são reais, mas o log consolidado do resultado concatena stdout e stderr e perde a ordem relativa entre streams.
 
 `BuildManager` usa diretamente Arduino; interfaces PlatformIO/CMake/Make não possuem implementação/registro operacional. Nenhum build desses sistemas é disparado. Não existe terminal/shell livre.
 
@@ -218,7 +223,7 @@ Memória é extraída de dois padrões textuais em inglês do formato AVR; cores
 
 Serial Monitor é a implementação descrita na seção 5, independente de build/FQBN. Selecionar placa não autoriza conexão ou gravação.
 
-`ProcessRunner` usa spawn com arrays, `shell: false`, `windowsHide: true`, stdin ignorado; remove `ARDUINO_*` e `NODE_OPTIONS` herdados e fixa locale. Uma operação de toolchain/build por vez. Timeout padrão 15 minutos e versão 15 segundos; buffers limitados por stream a aproximadamente 4 Mi caracteres, logs globais 2 Mi e UI 600 eventos/1 Mi. Cancelamento usa PID próprio com `taskkill /T /F` no Windows; Unix usa grupo de processos/SIGTERM e fallback SIGKILL. Há execução real coberta por testes, mas não isolamento de compiladores: receitas/hooks confiados executam com permissões do usuário.
+`ProcessRunner` usa spawn com arrays, `shell: false`, `windowsHide: true`, stdin ignorado; remove `ARDUINO_*` e `NODE_OPTIONS` herdados e fixa locale. Uma operação de toolchain/build por vez. Timeout padrão 15 minutos e versão 15 segundos; buffers comuns limitados por stream a aproximadamente 4 Mi caracteres; consultas JSON silenciosas capturam até 32 Mi e rejeitam truncamento. Logs de sessão e UI têm buffers separados por canal build/packages, respectivamente 2 Mi e 600 eventos/1 Mi por canal. Cancelamento usa PID próprio com `taskkill /T /F` no Windows; Unix usa grupo de processos/SIGTERM e fallback SIGKILL. Há execução real coberta por testes, mas não isolamento de compiladores: receitas/hooks confiados executam com permissões do usuário.
 
 ## 7. Dependências
 
@@ -270,7 +275,7 @@ Overrides `tar ^8.0.2` e `minimatch ^11.0.8` mitigam alertas transitivos anterio
 
 ### Contratos e serviços
 
-`Project` contém id, nome, root, mode, system, trusted, files e truncated; `SourceFile` contém path/text/hash. `ToolInfo` registra CLI/path/version/sha256/managed:false. `BuildResult` contém status/exitCode/duração/artefatos/memória/diagnósticos/FQBN. `PortInfo`, `HardwareDevice`, `DiscoveryResult` e `SerialRecord` representam enumeração e log. `WorkshopState` agrega projeto, ferramenta, busy, serialPath/records e último build. `WorkshopAPI` define o contrato do preload. Todos em `src/shared/workshop.ts`.
+`Project` contém id, nome, root, mode, system, trusted, files e truncated; `SourceFile` contém path/text/hash. `ToolInfo` registra CLI/path/version/sha256/managed:false. `BuildResult` contém status/exitCode/duração/artefatos/memória/diagnósticos/FQBN. `BoardDetails`/`BoardOption` normalizam opções reais; `Core.versions` lista releases. `LogChannel` separa build/packages. `PortInfo`, `HardwareDevice`, `DiscoveryResult` e `SerialRecord` representam enumeração e log. `WorkshopState` agrega projeto, ferramenta, busy, serialPath/records e último build. `WorkshopAPI` define o contrato do preload. Todos em `src/shared/workshop.ts`.
 
 Serviços concretos: `WorkspaceService`, `ProcessRunner`, `ArduinoToolchain`, `ArduinoBuildAdapter`, `BuildManager`, `HardwareDiscovery`, `PortRegistry`, `SerialMonitorService`, `WorkshopController`. `NativeDialogs` permite injetar respostas em testes; produção usa diálogos Electron. Contratos de extensão: `DiscoveryProvider`, `ToolchainProvider`, `ManagedToolchainInstaller`, `BuildAdapter` e `FlashAdapter`. A arquitetura prepara extensões, mas não existe descoberta dinâmica de plugins, marketplace, registro genérico funcional de builds ou executores de flash.
 
@@ -281,11 +286,11 @@ Canal de requisição `dsw:workshop`, canal de evento `dsw:workshop-event`; vali
 | Grupo | Comandos efetivamente aceitos |
 |---|---|
 | Estado/projeto | `state`, `openProject`, `newSketch`, `refreshFiles`, `readFile`, `saveFile`, `createFile`, `dirty`, `trust` |
-| Ferramentas/pacotes | `detectTool`, `selectTool`, `updateIndexes`, `boards`, `cores`, `installCore`, `libraries`, `installLibrary` |
-| Build/inspeção | `build`, `cancel`, `exportArtifacts`, `exportBuildLog`, `selectFirmware` |
+| Ferramentas/pacotes | `detectTool`, `selectTool`, `updateIndexes`, `indexUrls`, `setIndexUrls`, `boards`, `boardDetails`, `cores`, `installCore`, `removeCore`, `libraries`, `installLibrary` |
+| Build/inspeção | `build`, `cancel`, `exportArtifacts`, `exportBuildLog`, `exportPackageLog`, `selectFirmware` |
 | Descoberta/serial | `discovery`, `serialConnect`, `serialDisconnect`, `serialSend`, `serialClear`, `exportSerialLog` |
 
-São **28 comandos**, mais `onEvent(callback)` no preload para assinar/desassinar eventos log/serial/serial-state. Não existe `upload`, `exec`, `invoke` genérico, seleção de caminho sem diálogo ou execução de comando livre. Comandos desconhecidos e propriedades extras são rejeitados.
+São **33 comandos**, mais `onEvent(callback)` no preload para assinar/desassinar eventos log (canal build/packages), boards-changed, serial e serial-state. Não existe `upload`, `exec`, `invoke` genérico, seleção de caminho sem diálogo ou execução de comando livre. Comandos desconhecidos e propriedades extras são rejeitados.
 
 ### Armazenamento
 
@@ -293,7 +298,8 @@ São **28 comandos**, mais `onEvent(callback)` no preload para assinar/desassina
 |---|---|---|
 | localStorage do renderer | Tema/coleção/sidebar/animações/banners | Entre reinícios, schema v1 |
 | Memória do main/React | Projeto, rascunhos, dirty, trust, seleção atual, conexão e resultados em sessão | Perdidos no reinício; não é recuperação de sessão |
-| `<userData>/workshop/arduino/` | Configuração, `tool.json`, índices, cores, ferramentas e bibliotecas | Disco local, isolado das pastas Arduino pessoais |
+| `<userData>/workshop/arduino/` | Configuração, `tool.json`, downloads e sketchbook/bibliotecas | Disco local, isolado das pastas Arduino pessoais |
+| `<userData>/workshop/d/` | Índices, cores e compiladores | Caminho curto para GCC; migração sem mesclar |
 | `<userData>/workshop/builds/<UUID>/` | Artefatos, `build.log`, `result.json` | Sem retenção/limpeza automática ou histórico recarregável |
 | Pasta escolhida do usuário | Arquivos reais de projeto | Salvos explicitamente, com guarda de hash |
 | Destino de exportação escolhido | Cópias de firmware/logs/temas | Somente após ação do usuário |
@@ -328,19 +334,19 @@ Referências específicas: `docs/WORKSPACE_SECURITY.md`, `docs/TOOLCHAIN_MANAGER
 
 ### Execução mais recente nesta tarefa
 
-Ambiente Windows x64; stack instalada compatível com os manifests. Verificações executadas sem instalar novas toolchains, sem gravar hardware e sem alterar funcionalidades:
+Ambiente Windows x64; stack instalada compatível com os manifests. Verificações executadas com instalação STM32 previamente autorizada e sem gravação de hardware:
 
 | Comando | Resultado atual |
 |---|---|
-| `npm run lint` | Aprovado: 58 arquivos, sem correções/avisos |
+| `npm run lint` | Aprovado: 61 arquivos, sem correções/avisos |
 | `npm run typecheck` | Aprovado, `tsc --noEmit` |
-| `npm test` | **35 aprovados, 1 ignorado**; integração Arduino exige configuração explícita |
+| `npm test` | **51 aprovados**, incluindo AVR e STM32 reais com CLI 1.5.1 e dados preparados explicitamente. Sem variáveis opt-in: 49 aprovados, 2 ignorados |
 | `npm run build` | Aprovado: main, preload, renderer; inclui typecheck |
-| `npm run test:e2e` | **3 aprovados, 1 ignorado**; build Arduino E2E opt-in não ativado |
-| `npm audit --json` | Aprovado: zero vulnerabilidades reportadas no momento da consulta |
+| `npm run test:e2e` | **5 aprovados, 1 ignorado**, com STM32/CLI 1.5.1. Cenário AVR opt-in executado separadamente com CLI 1.6.0: **1 aprovado**. Seis cenários distintos cobertos, sem declarar uma única suíte de seis |
+| `npm audit --json` | Última consulta na preparação anterior: zero vulnerabilidades; não repetido nesta evolução, que não altera dependências |
 | `npm run package` | Não executado nesta tarefa; há evidência histórica abaixo |
 
-Build atual gerou aproximadamente 43,65 kB para main, 2,03 kB para preload, 1,17 MB no bundle renderer principal e 7,34 MB no chunk lazy do editor, além de workers/modos/fontes. São tamanhos de saída, não medição de memória ou tempo de inicialização. Bundles Monaco/fontes são relevantes para otimização futura.
+Build atual gerou aproximadamente 51,88 kB para main, 2,29 kB para preload, 1,19 MB no bundle renderer principal e 7,34 MB no chunk lazy do editor, além de workers/modos/fontes. São tamanhos de saída, não medição de memória ou tempo de inicialização. Bundles Monaco/fontes são relevantes para otimização futura.
 
 Lint cobre `src`, `tests` e configurações listadas no script; não certifica scripts Python/MJS auxiliares ou documentos. TypeScript usa `strict: true` e `skipLibCheck: true`: passa nos tipos do projeto, não faz checagem integral interna das bibliotecas.
 
@@ -350,6 +356,9 @@ Lint cobre `src`, `tests` e configurações listadas no script; não certifica s
 |---|---|
 | `tests/themes.test.ts` | 16 casos: temas oficiais, schema/importação hostil/inválida/limites, contraste, preferências e corrupção |
 | `tests/workshop.test.ts` | 19 casos: paths/IPC/versões, workspace real, conflito/links/hard links, processo Node real stdout/stderr/exit/cancel e serial mock UTF-8/exclusividade |
+| `tests/toolchains.test.ts` | 14 casos: URLs/IPC/persistência/migração/versões/opções/consentimento/JSON/argumentos |
+| `tests/stm32.integration.test.ts` | 1 caso opt-in: metadados reais BlackPill, build ARM, artefatos, memória e conferência ELF/arm-size |
+| `tests/boards.e2e.ts` | 2 cenários: URLs/estado vazio e STM32 opt-in com opções/reinstalação/build USB CDC |
 | `tests/arduino.integration.test.ts` | 1 caso opt-in: CLI/core reais, Blink, erro real, cancelamento e artefatos/memória |
 | `tests/app.e2e.ts` | Electron real: isolamento, navegação, temas/Studio/import/export, preferências entre reinícios, movimento reduzido e layouts |
 | `tests/banners.e2e.ts` | Modos fixo/minimalista/aleatório estável/rotação |
@@ -358,7 +367,19 @@ Lint cobre `src`, `tests` e configurações listadas no script; não certifica s
 
 E2E usa perfis temporários e respostas programáticas para diálogos nativos; não é teste manual de clique nesses diálogos. Teste serial injeta `@serialport/binding-mock`; testes de parser usam strings sintéticas e não equivalem a build real. Resultados de layout são assertivas/capturas automatizadas, não nova auditoria visual manual completa nesta tarefa.
 
-### Evidência anterior, não repetida nesta execução
+### STM32F401CCU6 — validação desta evolução
+
+Arduino CLI **1.5.1**, STM32duino **3.1.0**, alvo real consultado Generic STM32F4 series → BlackPill F401CC. Blink Release passou pelo serviço real e, em E2E, pela UI/IPC com USB CDC selecionado. O teste de serviço usa USB none; não confundir os tamanhos entre configurações.
+
+- Serviço, USB none: success/exit 0; Flash reportada **9.828/262.144 bytes**, SRAM estática **876/65.536 bytes**.
+- Artefatos: BIN **10.260**, ELF **41.740**, HEX **28.943**, MAP **1.078.874 bytes**. ELF ARM/signatura e vetores BIN conferidos; arm-none-eabi-size confirmou .data 128 + .bss 748 = 876 bytes. Reserva de heap/stack: mais 1.540 bytes, sem medição em execução.
+- E2E, USB CDC: compilação real success; captura mostrou Flash reportada **22.072/262.144** e SRAM **4.660/65.536 bytes**. Nenhum firmware foi gravado.
+- JSON de consultas não apareceu no console de build; pacotes e compilação usam canais/exportações separados. URLs confirmadas persistiram após detect/reinício. Reinstalação gerou atualização automática das placas.
+- Falha inicial por caminho longo GCC foi reproduzida e resolvida com caminho curto. No app, dados passaram para workshop/d com migração sem mesclar; perfis extremamente longos continuam sujeitos ao limite do compilador.
+
+Fonte: `docs/BOARD_MANAGER_VALIDATION.md`, `tests/toolchains.test.ts`, `tests/stm32.integration.test.ts`, `tests/boards.e2e.ts`; resultados brutos ficam em `.workshop-validation/stm32/` e capturas locais em `artifacts/`, fora do Git. Foram revisadas visualmente capturas Board Manager/STM32 em 1280 px; E2E verifica ausência de overflow em 1280/1440/2560. Os testes existentes continuam cobrindo todos os temas.
+
+### Evidência histórica e comparação com a execução atual
 
 `docs/WORKSHOP_VALIDATION.md` registra no mesmo dia a validação Phase 02 com Arduino CLI **1.6.0**, Arduino AVR Boards **1.8.6**, FQBN **arduino:avr:uno**; 36 testes aprovados com integração, 4 E2E aprovados com build, `npm run test:arduino`, empacotamento e smoke Windows x64 do app 0.2.0. A cópia local `.workshop-validation/validation-results.json` foi consultada e confirma:
 
@@ -367,13 +388,13 @@ E2E usa perfis temporários e respostas programáticas para diálogos nativos; n
 - Sketch com erro: failed, exit 1, diagnóstico real em `Broken.ino`.
 - Cancelamento real: cancelled, exit 1, sem artefatos publicados.
 
-Isso comprova o fluxo naquele ambiente/preparação; não é novo teste de toolchain nesta tarefa nem garantia de todos os cores. CLI/core locais foram instalados com autorização anterior. Documentação histórica também registra verificação de checksum do download e detecção de CLI externo 1.5.1 sem substituí-lo. Esses binários e logs brutos não são compartilhados.
+Isso preserva o histórico original. A execução atual repetiu a integração AVR (incluindo erro/cancelamento) com CLI 1.5.1 e o E2E AVR com CLI 1.6.0; não equivale a garantia de todos os cores. CLI/core locais foram instalados com autorização anterior. Documentação histórica também registra verificação de checksum do download e detecção de CLI externo 1.5.1 sem substituí-lo. Esses binários e logs brutos não são compartilhados.
 
 `docs/VALIDATION.md` é histórico explícito da versão 0.1.0/Phase 01 (16 testes/2 E2E), não a contagem atual. Executáveis 0.1.0/0.2.0 existentes em `release/` não permitem afirmar identidade com o fonte atual sem nova reprodução/hash de build; não foram reempacotados nesta tarefa.
 
 ### Validação física e lacunas
 
-Somente enumeração passiva COM/HID/DFU foi repetida com bibliotecas nativas. Não há evidência de comunicação física RX/TX, loopback, hotplug sob carga, reset DTR/RTS, DFU positivo, flash, programador externo ou motor. Serial de produção precisa de bancada. Também faltam cobertura de bibliotecas/core variados, Debug, inspeção Flash, exportação/pausa serial pela UI, races/cancelamento em todas as fases, falhas de energia/disco, acessibilidade assistiva e outras plataformas.
+Somente enumeração passiva COM/HID/DFU foi repetida com bibliotecas nativas. Não há evidência de comunicação física RX/TX, loopback, hotplug sob carga, reset DTR/RTS, DFU positivo, flash, programador externo ou motor. Serial de produção precisa de bancada. Ainda faltam bibliotecas/core variados (incluindo compilação ESP32), Debug, atualização entre versões distintas e remoção confirmada de core reais, inspeção Flash, exportação/pausa serial pela UI, races/cancelamento em todas as fases, falhas de energia/disco, acessibilidade assistiva e outras plataformas.
 
 ## 11. Problemas conhecidos e dívidas técnicas
 
@@ -395,7 +416,7 @@ Somente enumeração passiva COM/HID/DFU foi repetida com bibliotecas nativas. N
 - Sessão/rascunhos/trust não são restaurados; não há watcher/diff para conflito externo, rename/delete, recentes ou recuperação de crash. Conflito de hash exige resolução manual.
 - Histórico de builds não é recarregado; diretórios crescem sem retenção. Logs são truncados e o log por build perde interleaving stdout/stderr. Memória e diagnósticos dependem de formatos textuais limitados.
 - Problema clicado não navega à linha/coluna. Make/CMake recebem destaque shell; não há análise semântica C/C++.
-- Sem instalador/remoção gerenciada do CLI, controle de versões paralelas ou validação semântica mínima de compatibilidade do CLI. JSON externo é interpretado com validação parcial de estrutura.
+- Sem instalador/remoção gerenciada do CLI, controle de versões paralelas do executável ou validação semântica mínima de compatibilidade do CLI. JSON externo é interpretado com validação parcial de estrutura.
 - Binário sem assinatura e ícone próprio; `npmRebuild: false` depende de prebuilds homologados. Não há CI do projeto identificada para reproduzir os checks automaticamente.
 - Scripts auxiliares ignorados e clones de pesquisa permanecem no diretório local; não integram o produto nem o contexto compartilhado.
 
@@ -404,14 +425,14 @@ Somente enumeração passiva COM/HID/DFU foi repetida com bibliotecas nativas. N
 Estes itens são riscos deduzidos do fluxo, não bugs confirmados por teste:
 
 1. `controller.ts` mantém `lastResult/lastDirectory` do adapter ao trocar projeto; UI limpa sua exibição, mas `state()`/exportação podem continuar associados ao build anterior. Associar resultado ao projeto e invalidar consistentemente.
-2. Promise de inicialização é cacheada; se rejeitar, novas chamadas IPC podem continuar falhando até reiniciar. Revisar retry/recuperação em `controller.ts`.
+2. A promessa de inicialização agora é descartada se rejeitar, permitindo nova tentativa. Falhas persistentes de configuração/rede ainda devem ser apresentadas e diagnosticadas.
 3. `WorkshopProvider.tsx` não usa o `busy` inicial retornado por `state()` como fonte persistente; UI deriva busy de requisições pendentes. Revisar recarga do renderer durante operação no main.
-4. `ProcessRunner` trata error/close sem identidade do child em todas as transições e não confirma sucesso de taskkill como término garantido; revisar corridas e cancelamento entre fases do build.
+4. `ProcessRunner` agora confere a identidade do child antes de limpar a referência em error/close; ainda não confirma sucesso de taskkill como término garantido. Revisar cancelamento entre fases do build.
 5. Conexão serial em abertura e fechamento da janela precisam de teste de ciclo de vida: `serial.path` indica conexão aberta, não necessariamente uma abertura pendente.
 6. Monaco usa preservação de modelos/view state sem descarte explícito de todos os modelos ao fechar abas; medir retenção de memória em sessões longas.
 7. Theme Studio não protege rascunho ao sair da rota/fechar app; arquivo Workshop possui proteção diferente.
 
-Não foram corrigidos nesta tarefa, em respeito ao escopo de documentação.
+Esta evolução corrigiu recuperação da promessa de inicialização e guarda da identidade do child durante o trabalho de Board Manager; os demais pontos permanecem pendentes.
 
 ## 12. Próximos passos e dependências
 
@@ -440,20 +461,19 @@ Roadmap existente: `docs/EMBEDDED_DEVELOPMENT_ROADMAP.md`. **Não existe `ROADMA
 
 ## 13. Estado do Git e integridade desta entrega
 
-Na análise inicial, os comandos Git retornaram “not a git repository”. Na preparação para publicação solicitada em seguida, foi executado `git init -b main`.
+- Branch atual: **main**, rastreando origin/main.
+- Repositório: [imbluezera/DSW-Hub](https://github.com/imbluezera/DSW-Hub), público.
+- Commit-base anterior a esta evolução: `7f0f4fd7fe3c13e10c7def18c88dc6dc285f9ca6` — Initial DSW Hub 0.2.0 source and documentation.
+- Atualização de publicação: implementação Board Manager/IPC/preload/processos/provider/Workshop/console/CSS, testes de regressão, novos testes/fixture e documentação. Este documento é incluído no próprio commit da atualização; consulte `git log -1 --oneline` para seu hash final, evitando referência circular.
+- Sem alteração de package.json/package-lock.json, dependências, temas oficiais ou formato .dswtheme. Nenhuma API de upload foi adicionada.
+- Toolchains/artefatos/perfis/logs/capturas e contextos locais continuam ignorados. Testes usam perfis isolados, não alteram o perfil real do usuário.
+- A análise inicial sem Git e o primeiro push são histórico anterior; não representam o estado atual da pasta.
 
-- Branch: **main**.
-- Destino público: [imbluezera/DSW-Hub](https://github.com/imbluezera/DSW-Hub), criado durante esta preparação. O primeiro push ocorre após o commit que contém este snapshot.
-- Histórico anterior: inexistente neste diretório; commits de referências externas não pertencem ao DSW Hub.
-- Este documento foi atualizado antes do primeiro commit de publicação; seu hash final deve ser consultado com `git log -1 --oneline`, evitando referência circular ao commit que contém este arquivo.
-- Consulte `git status --short --branch` para o estado posterior ao snapshot. No momento da preparação, fonte, testes, configurações e documentação seriam incluídos no primeiro commit.
-- Revisão para publicação alterou documentação e `.gitignore`, sem modificar funcionalidades ou dependências. Removeu menções editoriais a outros projetos e preservou avisos legais de autoria/licença.
-- A preparação exclui dependências, builds, executáveis, perfis, logs, capturas, ferramentas locais, segredos e pacotes de contexto do versionamento.
-- `DSW_HUB_CONTEXT/` e `DSW_HUB_CONTEXT.zip` são entregas locais atualizáveis, ignoradas pelo Git. São destinados ao compartilhamento manual de contexto.
+Consulte `git status --short --branch` e `git diff --stat` para a lista exata posterior a este snapshot. O commit acima pode ficar histórico após novas alterações.
 
 ### Conteúdo compartilhável
 
-`DSW_HUB_CONTEXT/` contém cópias de `PROJECT_STATUS.md`, `README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`, `THEME_FORMAT.md`, `THIRD_PARTY_NOTICES.md`, `package.json` e toda a documentação de `docs/`, mais manifesto de integridade atualizado. `ROADMAP.md` não foi inventado: o roadmap existente segue em `docs/`.
+`DSW_HUB_CONTEXT/` contém cópias de `PROJECT_STATUS.md`, `README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`, `THEME_FORMAT.md`, `THIRD_PARTY_NOTICES.md`, `package.json` e toda a documentação de `docs/`, mais manifesto de integridade. O pacote local pode ser atualizado separadamente; a fonte de verdade deste snapshot é este documento e os arquivos atuais do projeto. `ROADMAP.md` não foi inventado: o roadmap existente segue em `docs/`.
 
 São excluídos `node_modules`, fonte completo, executáveis, ferramentas/core, `.env`, credenciais, logs brutos, perfis, capturas e referências clonadas. As cópias são verificadas para caminhos pessoais e padrões de segredos; se houver sanitização, ela fica restrita às cópias e é registrada no manifesto. Nomes/avisos de autoria pública de dependências permanecem como atribuição de licença.
 

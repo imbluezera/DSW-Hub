@@ -55,7 +55,8 @@ O executável é gerado em `release/`. A primeira instalação/compilação pode
 ## DSW Workshop
 
 - **Workshop:** Monaco local com C/C++, Arduino, JSON, Markdown e configurações; explorer, abas, rascunhos, Ctrl+S, busca/substituição e integração aos temas existentes.
-- **Board Manager:** detectar/configurar Arduino CLI, consultar versão, atualizar índices oficiais, pesquisar cores e bibliotecas e instalar versões explícitas após confirmação.
+- **Board Manager:** detectar/configurar Arduino CLI, gerenciar URLs adicionais (sugestões STM32duino e ESP32), atualizar índices, filtrar pacotes instalados/disponíveis, pesquisar e selecionar versões, instalar/atualizar/remover cores com confirmação. Downloads e consultas têm console separado da compilação.
+- **Opções de placas:** seletores gerados por `board details` do CLI, incluindo modelo, USB e método de gravação quando fornecidos pelo core. FQBN somente leitura, composto com valores reais; nenhuma gravação é executada.
 - **Build:** Workspace Trust obrigatório; ArduinoBuildAdapter executa compilação real, captura stdout/stderr, erros, memória quando fornecida e artefatos; cancelamento e exportação funcionais.
 - **Serial Monitor:** descoberta real de portas, conexão manual confirmada, baud rate, RX/TX, timestamp, LF/CR/CRLF, pausa de exibição, limpeza e exportação de logs, com posse exclusiva da porta.
 - Descoberta passiva HID e USB DFU é separada de COM, sem driver ou gravação automática.
@@ -64,9 +65,9 @@ O executável é gerado em `release/`. A primeira instalação/compilação pode
 ### Validar pelo aplicativo
 
 1. Abra Board Manager e detecte ou selecione uma instalação oficial do [Arduino CLI](https://github.com/arduino/arduino-cli/releases). O executável do CLI não está incluído no Hub.
-2. Atualize os índices oficiais e revise a instalação de `arduino:avr@1.8.6`. Confirme o download para o diretório isolado do Hub; isso não altera drivers.
+2. Em Fontes adicionais, adicione a sugestão STM32duino ou ESP32 se desejar essa família; revise e salve. URLs personalizadas exigem confirmação. Atualize os índices e pesquise o pacote. Selecione uma versão do índice e confirme a instalação no ambiente isolado do Hub; isso não altera drivers.
 3. Abra Workshop e crie um sketch Blink ou abra `fixtures/Blink`.
-4. Consulte as placas instaladas e selecione Arduino Uno (`arduino:avr:uno`). Revise os arquivos e use Revisar e confiar para autorizar builds nesta sessão.
+4. Selecione uma placa instalada e suas opções reais. Para STM32F401CCU6: Generic STM32F4 series → Board part number → BlackPill F401CC. USB e Upload method são opções do core, sem habilitar gravação. Revise os arquivos e use Revisar e confiar para autorizar builds nesta sessão.
 5. Use Build e depois Exportar artefatos. Nenhuma placa precisa estar conectada; nenhum upload é executado.
 6. Para serial, detecte portas e confirme manualmente a abertura somente de um dispositivo conhecido. RX/TX com hardware físico não foi validado nesta entrega; o teste automatizado usa binding-mock explicitamente identificado.
 
@@ -109,5 +110,6 @@ Temas personalizados são avisados sobre contraste, não bloqueados por escolhas
 - [Workspace Trust e segurança](docs/WORKSPACE_SECURITY.md)
 - [Roadmap embarcado](docs/EMBEDDED_DEVELOPMENT_ROADMAP.md)
 - [Validação da Phase 02](docs/WORKSHOP_VALIDATION.md)
+- [Board Manager e compilação STM32 real](docs/BOARD_MANAGER_VALIDATION.md)
 
 Licença MIT. Não são necessárias contas, assinaturas ou dependências pagas.

@@ -121,10 +121,20 @@ async function dispatch(
       return controller.exclusive(() => controller.toolchain.updateIndexes());
     case "boards":
       return controller.exclusive(() => controller.toolchain.boards());
+    case "boardDetails":
+      return controller.exclusive(() =>
+        controller.toolchain.boardDetails(requestSchemas.boardDetails.parse(raw).fqbn),
+      );
+    case "indexUrls":
+      return controller.toolchain.indexUrls();
+    case "setIndexUrls":
+      return controller.setIndexUrls(requestSchemas.setIndexUrls.parse(raw).urls);
     case "cores":
       return controller.exclusive(() => controller.toolchain.cores(requestSchemas.cores.parse(raw).query));
     case "installCore":
       return controller.installCore(requestSchemas.installCore.parse(raw).spec);
+    case "removeCore":
+      return controller.removeCore(requestSchemas.removeCore.parse(raw).id);
     case "libraries":
       return controller.exclusive(() =>
         controller.toolchain.libraries(requestSchemas.libraries.parse(raw).query),
@@ -139,6 +149,8 @@ async function dispatch(
       return controller.exclusive(() => controller.exportArtifacts());
     case "exportBuildLog":
       return controller.exportLog(false);
+    case "exportPackageLog":
+      return controller.exportLog(false, "packages");
     case "selectFirmware":
       return controller.selectFirmware();
     case "discovery":

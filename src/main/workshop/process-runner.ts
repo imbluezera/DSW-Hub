@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
-import type { WorkshopEvent } from "../../shared/workshop";
+import type { LogChannel, WorkshopEvent } from "../../shared/workshop";
 
 export type ProcessResult = {
   stdout: string;
@@ -9,6 +9,7 @@ export type ProcessResult = {
   exitCode: number | null;
   cancelled: boolean;
   durationMs: number;
+  truncated?: boolean;
 };
 export class ProcessRunner {
   private child: ChildProcess | null = null;
@@ -17,13 +18,20 @@ export class ProcessRunner {
   get busy() {
     return this.child !== null;
   }
-  log(text: string, stream: "stdout" | "stderr" | "system" = "system") {
-    this.emit({ type: "log", text, stream, time: new Date().toISOString() });
+  log(text: string, stream: "stdout" | "stderr" | "system" = "system", channel: LogChannel = "build") {
+    this.emit({ type: "log", text, stream, time: new Date().toISOString(), channel });
   }
   async run(
     executable: string,
     args: string[],
-    options: { cwd: string; env?: NodeJS.ProcessEnv; timeoutMs?: number },
+    options: {
+      cwd: string;
+      env?: NodeJS.ProcessEnv;
+      timeoutMs?: number;
+      channel?: LogChannel;
+      quiet?: boolean;
+      captureLimit?: number;
+    },
   ): Promise<ProcessResult> {
     if (this.child) throw new Error("Outra operação de toolchain está em execução.");
     const started = Date.now();
@@ -31,7 +39,9 @@ export class ProcessRunner {
     const env: NodeJS.ProcessEnv = { ...process.env, ...options.env, LANG: "C", LC_ALL: "C" };
     for (const key of Object.keys(env))
       if (key.startsWith("ARDUINO_") || key === "NODE_OPTIONS") delete env[key];
-    this.log(`$ ${executable} ${args.map((arg) => JSON.stringify(arg)).join(" ")}\n`);
+    const log = (text: string, stream: "stdout" | "stderr" | "system" = "system") =>
+      this.log(text, stream, options.channel);
+    if (!options.quiet) log(`$ ${executable} ${args.map((arg) => JSON.stringify(arg)).join(" ")}\n`);
     return new Promise((resolve, reject) => {
       const child = spawn(executable, args, {
         cwd: options.cwd,
@@ -46,19 +56,26 @@ export class ProcessRunner {
       const stderrDecoder = new StringDecoder("utf8");
       let stdout = "",
         stderr = "";
+      let truncated = false;
+      const limit = options.captureLimit ?? 4 * 1024 * 1024;
       const capture = (text: string, stream: "stdout" | "stderr") => {
         if (!text) return;
-        if (stream === "stdout") stdout = (stdout + text).slice(-4 * 1024 * 1024);
-        else stderr = (stderr + text).slice(-4 * 1024 * 1024);
-        this.log(text.slice(-65536), stream);
+        if (stream === "stdout") {
+          truncated ||= stdout.length + text.length > limit;
+          stdout = (stdout + text).slice(-limit);
+        } else {
+          truncated ||= stderr.length + text.length > limit;
+          stderr = (stderr + text).slice(-limit);
+        }
+        if (!options.quiet) log(text.slice(-65536), stream);
       };
       child.stdout?.on("data", (chunk) => capture(stdoutDecoder.write(chunk), "stdout"));
       child.stderr?.on("data", (chunk) => capture(stderrDecoder.write(chunk), "stderr"));
       const timer = setTimeout(
         () => {
-          this.log("Tempo limite atingido; cancelando operação.\n");
+          log("Tempo limite atingido; cancelando operação.\n");
           void this.cancel().catch((error) =>
-            this.log(
+            log(
               `Falha ao cancelar processo: ${error instanceof Error ? error.message : String(error)}\n`,
               "stderr",
             ),
@@ -68,7 +85,7 @@ export class ProcessRunner {
       );
       child.once("error", (error) => {
         clearTimeout(timer);
-        this.child = null;
+        if (this.child === child) this.child = null;
         reject(new Error(`Não foi possível executar a ferramenta: ${error.message}`));
       });
       child.once("close", (exitCode) => {
@@ -76,9 +93,10 @@ export class ProcessRunner {
         capture(stdoutDecoder.end(), "stdout");
         capture(stderrDecoder.end(), "stderr");
         const cancelled = this.cancelling;
-        this.child = null;
-        this.log(cancelled ? "Operação cancelada.\n" : `Processo encerrado com código ${exitCode}.\n`);
-        resolve({ stdout, stderr, exitCode, cancelled, durationMs: Date.now() - started });
+        if (this.child === child) this.child = null;
+        if (!options.quiet)
+          log(cancelled ? "Operação cancelada.\n" : `Processo encerrado com código ${exitCode}.\n`);
+        resolve({ stdout, stderr, exitCode, cancelled, durationMs: Date.now() - started, truncated });
       });
     });
   }

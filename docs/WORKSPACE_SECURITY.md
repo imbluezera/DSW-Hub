@@ -24,7 +24,7 @@ Salvar verifica SHA-256 do conteúdo lido para evitar sobrescrever alterações 
 
 ## Instalação e hardware
 
-Instalar cores/bibliotecas exige confirmação com versão e destino. Scripts de pós-instalação/pré-remoção de cores são desativados. Índices são oficiais e não aceitam URLs livres nesta fase. Instalação de compiladores não significa autorização para gravar firmware.
+Instalar/atualizar cores e instalar bibliotecas exige confirmação com versão e destino. Remover um core também exige confirmação e afeta somente a instalação isolada. Scripts de pós-instalação/pré-remoção de cores são desativados. Os índices oficiais padrão continuam disponíveis. Fontes adicionais sugeridas e personalizadas aceitam apenas HTTPS sem credenciais/fragmentos, até 20 URLs únicas; adicionar, editar ou remover a lista exige confirmação nativa. A lista persiste na configuração isolada. Uma URL autorizada ainda pode distribuir compiladores e código malicioso: validação de sintaxe não é validação de fornecedor. Instalação de compiladores não significa autorização para gravar firmware.
 
 Descoberta COM/HID/USB DFU é passiva. Não existe sessão de leitura/escrita HID, transferência de controle USB ou identificação presumida de programador. A disponibilidade DFU depende dos descritores, permissões e driver existente; falhas são apresentadas, sem instalação de driver.
 
