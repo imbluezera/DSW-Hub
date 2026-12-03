@@ -1,0 +1,86 @@
+{
+  "name": "dsw-hub",
+  "productName": "DSW Hub",
+  "version": "0.2.0",
+  "description": "DIY Steering Wheel Hub — Build your own. Drive your way.",
+  "license": "MIT",
+  "author": "DSW Hub contributors",
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "setup:electron": "node node_modules/electron/install.js",
+    "postinstall": "npm run setup:electron",
+    "predev": "npm run setup:electron",
+    "dev": "electron-vite dev",
+    "build": "npm run typecheck && electron-vite build",
+    "prestart": "npm run setup:electron",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check src tests electron.vite.config.ts vite.config.ts vitest.config.ts playwright.config.ts package.json tsconfig.json biome.json --no-errors-on-unmatched",
+    "format": "biome check --write src tests electron.vite.config.ts vite.config.ts vitest.config.ts playwright.config.ts package.json tsconfig.json biome.json --no-errors-on-unmatched",
+    "test": "vitest run",
+    "test:arduino": "node scripts/validate-arduino.mjs",
+    "pretest:e2e": "npm run setup:electron",
+    "test:e2e": "playwright test",
+    "package": "npm run build && electron-builder --win portable"
+  },
+  "build": {
+    "npmRebuild": false,
+    "appId": "org.dsw.hub",
+    "productName": "DSW Hub",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "package.json",
+      "licenses/**/*",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/noto-sans-jp": "5.3.1",
+    "@monaco-editor/react": "4.7.0",
+    "@radix-ui/react-dialog": "1.3.1",
+    "@radix-ui/react-slot": "1.5.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.87.0",
+    "monaco-editor": "0.58.0",
+    "node-hid": "3.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7",
+    "serialport": "13.0.0",
+    "tailwind-merge": "3.7.3",
+    "usb": "3.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
+    "@serialport/binding-mock": "10.2.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "tar": "^8.0.2",
+    "minimatch": "^11.0.8"
+  }
+}
