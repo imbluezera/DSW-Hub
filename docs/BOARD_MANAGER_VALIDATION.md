@@ -1,3 +1,5 @@
+> Histórico da IDE arquivada. Não descreve a versão principal 0.3.0. Consulte README.md, PROJECT_STATUS.md e o tag archive/workshop-ide-2026-12-04.
+
 # Board Manager multi-família — validação real
 
 Data: 3 de dezembro de 2026. DSW Hub 0.2.0, Windows x64. Este documento registra a evolução do Board Manager e complementa o histórico AVR em WORKSHOP_VALIDATION.md.

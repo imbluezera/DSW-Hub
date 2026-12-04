@@ -1,0 +1,320 @@
+.technical-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+.technical-heading h1 {
+  margin: 7px 0;
+}
+.hardware-monitor,
+.device-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+  font-size: 0.85rem;
+}
+.hardware-monitor svg {
+  color: var(--accent);
+}
+.hardware-monitor > span {
+  color: var(--muted-foreground);
+}
+.hardware-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+}
+.hardware-counts button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 16px;
+  text-align: left;
+  border-radius: 3px;
+}
+.hardware-counts button.selected {
+  border-color: var(--accent);
+}
+.hardware-counts span,
+.hardware-counts small {
+  display: block;
+  font-size: 0.8rem;
+}
+.hardware-counts strong {
+  display: block;
+  font: 2rem var(--font-display);
+  margin: 8px 0;
+}
+.hardware-counts small {
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+}
+.device-center select,
+.device-selector select,
+.serial-page select,
+.firmware-manager select,
+.catalog-filter select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  margin-top: 7px;
+  background: var(--input);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  border-radius: 3px;
+}
+.device-actions label {
+  font-size: 0.85rem;
+}
+.inline-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+.device-list {
+  display: grid;
+  gap: 16px;
+  margin: 22px 0;
+}
+.device-group,
+.controller-tester,
+.project-detail > .panel,
+.firmware-manager > .panel {
+  padding: 22px;
+  margin: 22px 0;
+}
+.device-group .section-heading {
+  gap: 20px;
+}
+.device-card h2 {
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.device-card + .device-card {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin-top: 18px;
+}
+.device-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 16px 0;
+}
+.device-metadata dt {
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+.device-metadata dd {
+  margin: 4px 0;
+  font: 0.85rem var(--font-mono);
+}
+.device-card pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+}
+.controller-tester {
+  margin-top: 28px;
+}
+.controller-tester .section-heading {
+  flex-wrap: wrap;
+  gap: 15px;
+}
+.controller-tester select {
+  max-width: 100%;
+}
+.controller-readings h3 {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.axis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.axis-readout {
+  border: 1px solid var(--border);
+  padding: 12px;
+}
+.axis-readout > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+.axis-readout output,
+.controller-buttons output {
+  font: 0.85rem var(--font-mono);
+}
+.axis-readout meter {
+  width: 100%;
+  margin-top: 12px;
+  accent-color: var(--accent);
+}
+.controller-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+.controller-buttons > div {
+  display: grid;
+  gap: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 10px;
+}
+.controller-buttons > div.pressed {
+  border-color: var(--accent);
+  background: var(--selection);
+}
+.controller-buttons small {
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+}
+.device-selector {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex: 2;
+  min-width: 160px;
+}
+.device-selector label {
+  flex: 1;
+  min-width: 0;
+}
+.serial-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.serial-toolbar > label {
+  flex: 1;
+  min-width: 120px;
+  font-size: 0.8rem;
+}
+.serial-warning {
+  margin: 22px 0;
+}
+.serial-warning svg {
+  color: var(--warning);
+}
+.serial-console-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 15px 0;
+}
+.serial-output {
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 20px;
+  height: 350px;
+  max-height: 60vh;
+  min-height: 180px;
+  resize: vertical;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.85rem / 1.8 var(--font-mono);
+}
+.serial-send {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 15px;
+}
+.serial-send input {
+  flex: 1;
+  min-width: 0;
+}
+.serial-send select {
+  width: 170px;
+  margin: 0;
+}
+.catalog-filter {
+  display: block;
+  max-width: 340px;
+  margin: 24px 0;
+}
+.project-detail .eyebrow {
+  display: block;
+  margin: 16px 0;
+}
+.project-detail figure {
+  margin: 22px 0;
+}
+.project-detail figcaption {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  padding: 12px;
+}
+.project-detail table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.project-detail td,
+.project-detail th {
+  border-bottom: 1px solid var(--border);
+  padding: 10px;
+  text-align: left;
+}
+.plain-document {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.firmware-options {
+  display: grid;
+  gap: 18px;
+}
+.firmware-manager code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+.firmware-manager .panel {
+  padding: 22px;
+  margin: 22px 0;
+}
+.firmware-manager .panel p {
+  line-height: 1.8;
+}
+.firmware-manager .panel .notice {
+  margin-top: 18px;
+}
+@media (max-width: 1250px) {
+  .device-status {
+    max-width: 300px;
+    font-size: 0.75rem;
+  }
+  .hardware-counts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .technical-heading {
+    flex-direction: column;
+    align-items: start;
+  }
+  .serial-send {
+    flex-wrap: wrap;
+  }
+  .serial-send input {
+    min-width: 100%;
+  }
+  .hardware-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

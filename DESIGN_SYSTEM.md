@@ -39,3 +39,9 @@ Akai é padrão e Panda é claro. Cores de segurança são distintas, com contra
 Na Phase 02, Workshop/Board Manager/Serial Monitor mantêm os mesmos tokens, bordas, fontes e raios. O layout técnico usa explorer, abas, editor central, barra de ferramentas e console redimensionável, sem composições editoriais que prejudiquem a leitura de código. O Monaco deriva as cores de texto, fundo, seleção, foco, sintaxe e erros dos tokens do tema ativo. Arquivos não salvos, workspace sem confiança, conexão serial e operações em andamento têm rótulos reais; números de memória só aparecem após saída correspondente do compilador.
 
 Sidebar recolhível e persistente, com nomes acessíveis quando recolhida. Rotas vazias sempre informam o estado de desenvolvimento. Projetos e arte possuem rótulos demonstrativos. Diálogos Radix restauram foco e suportam Escape. Sem animações de entrada; rotação automática é opcional, desativada por movimento reduzido, configuração local, foco e hover. O banner mantém controle manual.
+
+## Direção Community Foundation
+
+A IDE foi descontinuada na versão 0.3.0. A sidebar usa WORKSPACE, DISCOVER, COMMUNITY e SYSTEM; Serial Monitor fica em Ferramentas. Catálogo/detalhes/Device Center/Firmware Manager usam os tokens e primitivas existentes, sem novos tokens ou alteração dos temas. Arte conceitual é rotulada e não representa hardware homologado. Seções ausentes não viram documentação fictícia.
+
+Contagens de hardware indicam interfaces observadas, não estatísticas de uso. Estados desconhecido/desconectado/ausente são distintos. Diagnóstico oculta identificadores por padrão. Eixos/botões usam indicadores com valores reais da API e nomes genéricos; valores pausados são identificados. Gravação indisponível permanece desabilitada com explicação, sem progresso simulado.

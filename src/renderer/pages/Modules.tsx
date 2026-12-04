@@ -1,74 +1,20 @@
-import { BookOpen, ChevronLeft, Code2, Construction, Users } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
-import { ProjectArt } from "../components/Artwork";
-import { ProjectCard } from "../components/ProjectCard";
+import { Code2, Construction, Users } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "../components/ui/button";
-import { projects } from "../data/projects";
 export function EmptyModule({ title, description }: { title: string; description: string }) {
   return (
     <div className="page">
-      <div className="eyebrow">WORK IN PROGRESS / PHASE 01</div>
+      <div className="eyebrow">WORK IN PROGRESS / COMMUNITY FOUNDATION</div>
       <h1>{title}</h1>
       <div className="empty-state">
         <Construction size={46} />
         <span className="eyebrow">EM DESENVOLVIMENTO</span>
         <h2>O PRÓXIMO PASSO ESTÁ EM CONSTRUÇÃO.</h2>
         <p>{description}</p>
-        <p className="muted">Esta versão oferece a fundação visual e a personalização do DSW Hub.</p>
+        <p className="muted">Consulte o catálogo e o estado de validação de cada integração.</p>
         <Button asChild variant="outline">
           <Link to="/">Voltar ao início</Link>
         </Button>
-      </div>
-    </div>
-  );
-}
-export function Projects() {
-  return (
-    <div className="page">
-      <div className="eyebrow">DISCOVER / DIY CULTURE</div>
-      <h1>DA IDEIA AO COCKPIT.</h1>
-      <p className="intro">
-        Três conceitos demonstrativos para explorar a futura experiência do catálogo. Não são guias de
-        montagem.
-      </p>
-      <div className="project-grid">
-        {projects.map((p) => (
-          <ProjectCard key={p.id} project={p} />
-        ))}
-      </div>
-    </div>
-  );
-}
-export function ProjectDetail() {
-  const { id } = useParams();
-  const project = projects.find((p) => p.id === id);
-  if (!project)
-    return (
-      <EmptyModule
-        title="Projeto não encontrado"
-        description="Este projeto não faz parte do catálogo demonstrativo."
-      />
-    );
-  return (
-    <div className="page">
-      <Link to="/projects" className="back-link">
-        <ChevronLeft size={16} /> Projetos DIY
-      </Link>
-      <div className="eyebrow">PROJETO DEMONSTRATIVO / {project.category}</div>
-      <h1>{project.name}</h1>
-      <div className="detail-art">
-        <ProjectArt kind={project.kind} />
-      </div>
-      <p className="intro">{project.description}</p>
-      <div className="notice">
-        <BookOpen />
-        <div>
-          <strong>Um conceito, por enquanto.</strong>
-          <p>
-            Documentação, lista de materiais e instruções de montagem estarão disponíveis em uma fase futura.
-            Nenhuma função de hardware é executada aqui.
-          </p>
-        </div>
       </div>
     </div>
   );
@@ -114,10 +60,21 @@ export function Community() {
       <div className="notice">
         <Users />
         <div>
-          <strong>Os canais oficiais ainda serão anunciados.</strong>
-          <p>Discord e organização GitHub não possuem links publicados nesta fase.</p>
+          <strong>Código aberto e contribuição comunitária.</strong>
+          <p>O repositório oficial é github.com/imbluezera/DSW-Hub. Discord ainda não foi anunciado.</p>
         </div>
       </div>
+    </div>
+  );
+}
+export function RepositoryPage() {
+  return (
+    <div className="page">
+      <span className="eyebrow">COMMUNITY / OPEN SOURCE</span>
+      <h1>CÓDIGO ABERTO. FUTURO COMPARTILHADO.</h1>
+      <p className="intro">O código e as contribuições do DSW Hub estão no repositório oficial.</p>
+      <p>https://github.com/imbluezera/DSW-Hub</p>
+      <Button onClick={() => void window.hub.openOfficialRepository()}>Abrir GitHub oficial ↗</Button>
     </div>
   );
 }

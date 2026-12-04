@@ -41,20 +41,18 @@ DSW Hub is MIT-licensed. Third-party packages keep their own licenses and copyri
 | vitest | 5.1.2 | MIT |
 | @playwright/test | 1.65.2 | Apache-2.0 |
 
-## Phase 02 additions
+## Hardware and communication
 
 | Package | Version | Licensing / retained notices |
 |---|---|---|
-| monaco-editor | 0.58.0 | MIT; original Microsoft LICENSE and ThirdPartyNotices.txt retained |
-| @monaco-editor/react | 4.7.0 | MIT |
 | serialport | 13.0.0 | MIT; native bindings retain their own notices |
 | node-hid | 3.4.0 | Package metadata declares MIT OR X11; included LICENSE-bsd.txt is retained, along with the original hidapi license choices. This project uses the permissive BSD terms for hidapi. |
 | usb | 3.3.1 | MIT; this release is the node-usb-rs/nusb implementation, not the older libusb-based v2 API |
 | @serialport/binding-mock | 10.2.2 | MIT; development tests only, never shown as real hardware |
 
-Monaco's Codicons font/icons are attributed to Microsoft and their original contributors. Preserve the upstream font/icon license and editor notices when redistributing, including CC-BY-4.0 material identified upstream. Lucide remains the application icon system; Codicons are used only inside Monaco.
+The IDE was discontinued in version 0.3.0. monaco-editor, @monaco-editor/react and their unused dependency chain were removed from package.json/package-lock.json. Monaco/Codicons and Arduino CLI license files retained in the repository document the historical archive, not active runtime components. Arduino CLI, cores and compilers are no longer invoked or distributed by the main application. Historical user toolchain folders are not deleted.
 
-Arduino CLI is a separately executed GPL-3.0 tool, not bundled in the Hub executable. Its license is preserved in licenses/external-tools/ for reference. The validation copy and downloaded AVR toolchain live in ignored .workshop-validation/; they are not packaged or relicensed under MIT. See docs/TOOLCHAIN_MANAGER.md for sources and redistribution obligations. No additional external toolchain, firmware or compiler executable is incorporated into the application distribution.
+The controller reader uses the Chromium Gamepad API already included in Electron, including Chromium's platform backends; no new native controller library was added. It does not redistribute a DirectInput/Raw Input helper or copied Chromium source. Electron/Chromium notices continue to apply. No firmware from the planned community integrations is bundled or relicensed under MIT. Their original licenses must be confirmed before distribution.
 
 ## Full inventory and fonts
 

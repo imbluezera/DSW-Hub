@@ -1,3 +1,5 @@
+> Histórico da IDE arquivada. Não descreve a versão principal 0.3.0. Consulte README.md, PROJECT_STATUS.md e o tag archive/workshop-ide-2026-12-04.
+
 # DSW Workshop — Phase 02
 
 O Workshop adiciona desenvolvimento de código-fonte à fundação existente. Não substitui o Theme Engine, Theme Studio, Home, banners ou o futuro Firmware Manager. A página Firmwares permanece destinada à distribuição de firmware compilado, ainda sem gravação funcional.

@@ -1,3 +1,5 @@
+> Histórico da IDE arquivada. Não descreve a versão principal 0.3.0. Consulte README.md, PROJECT_STATUS.md e o tag archive/workshop-ide-2026-12-04.
+
 # Validação do DSW Workshop — Phase 02
 
 Este documento preserva a validação original. A evolução do Board Manager, o novo layout de dados de pacotes e a compilação real STM32 estão em [BOARD_MANAGER_VALIDATION.md](BOARD_MANAGER_VALIDATION.md); não confundir as contagens históricas abaixo com a suíte atual.

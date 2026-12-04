@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { app, BrowserWindow, session } from "electron";
-import { createWorkshop } from "./workshop/ipc";
+import { createHub } from "./ipc";
 
 let mainWindow: BrowserWindow | null = null;
 function createWindow() {
@@ -23,22 +23,29 @@ function createWindow() {
   });
   const contents = mainWindow.webContents;
   const window = mainWindow;
-  const workshop = createWorkshop(window, join(app.getPath("userData"), "workshop"));
+  const hub = createHub(window);
   let allowClose = false;
   let confirmingClose = false;
   window.on("close", async (event) => {
-    if (allowClose || (!workshop.workspace.dirty.size && !workshop.busy && !workshop.serial.path)) return;
+    if (allowClose || !hub.serial.active) return;
     event.preventDefault();
     if (confirmingClose) return;
     confirmingClose = true;
     try {
-      const accepted = await workshop.dialogs.confirm(
-        "Fechar DSW Hub",
-        "Fechar e encerrar a sessão do Workshop?",
-        "Alterações não salvas serão descartadas. Processos em execução serão cancelados e a porta serial será desconectada.",
+      const accepted = await import("electron").then(
+        async ({ dialog }) =>
+          (
+            await dialog.showMessageBox(window, {
+              type: "question",
+              message: "Fechar e desconectar a porta serial?",
+              buttons: ["Cancelar", "Fechar"],
+              defaultId: 0,
+              cancelId: 0,
+            })
+          ).response === 1,
       );
       if (accepted) {
-        await workshop.shutdown();
+        await hub.shutdown();
         allowClose = true;
         window.close();
       }

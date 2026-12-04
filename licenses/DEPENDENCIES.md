@@ -49,8 +49,6 @@ Generated from package-lock.json installation; full notices are in packages/. MI
 | @jridgewell/trace-mapping | 0.3.31 | MIT | yes |
 | @malept/cross-spawn-promise | 2.0.0 | Apache-2.0 | yes |
 | @malept/flatpak-bundler | 0.4.0 | MIT | yes |
-| @monaco-editor/loader | 1.7.0 | MIT | yes |
-| @monaco-editor/react | 4.7.0 | MIT | yes |
 | @napi-rs/wasm-runtime | 1.2.2 | MIT | metadata only |
 | @noble/hashes | 1.8.0 | MIT | yes |
 | @node-usb/usb-win32-x64-msvc | 3.3.1 | MIT | metadata only |
@@ -117,13 +115,11 @@ Generated from package-lock.json installation; full notices are in packages/. MI
 | @types/react | 19.3.3 | MIT | yes |
 | @types/react-dom | 19.3.0 | MIT | yes |
 | @types/responselike | 1.0.3 | MIT | yes |
-| @types/trusted-types | 2.0.7 | MIT | yes |
 | @types/w3c-web-usb | 1.0.14 | MIT | yes |
 | @typescript/typescript-win32-x64 | 7.0.2 | Apache-2.0 | yes |
 | @vitejs/plugin-react | 6.3.1 | MIT | yes |
 | @vitest/mocker | 5.1.2 | MIT | yes |
 | @vitest/spy | 5.1.2 | MIT | yes |
-| @vscode/diff | 0.0.2-145 | MIT | yes |
 | @xmldom/xmldom | 0.8.15 | MIT | yes |
 | abbrev | 4.0.0 | ISC | yes |
 | agent-base | 7.1.4 | MIT | yes |
@@ -190,7 +186,6 @@ Generated from package-lock.json installation; full notices are in packages/. MI
 | detect-node-es | 1.1.0 | MIT | yes |
 | dir-compare | 4.2.0 | MIT | yes |
 | dmg-builder | 26.18.0 | MIT | metadata only |
-| dompurify | 3.4.17 | (MPL-2.0 OR Apache-2.0) | yes |
 | dotenv | 16.6.1 | BSD-2-Clause | yes |
 | dotenv-expand | 11.0.7 | BSD-2-Clause | yes |
 | dunder-proto | 1.0.1 | MIT | yes |
@@ -285,7 +280,6 @@ Generated from package-lock.json installation; full notices are in packages/. MI
 | lru-cache | 6.0.0 | ISC | yes |
 | lucide-react | 1.87.0 | ISC | yes |
 | magic-string | 1.4.5 | MIT | yes |
-| marked | 14.0.0 | MIT | yes |
 | matcher | 3.0.0 | MIT | yes |
 | math-intrinsics | 1.1.0 | MIT | yes |
 | mime | 2.6.0 | MIT | yes |
@@ -296,8 +290,6 @@ Generated from package-lock.json installation; full notices are in packages/. MI
 | minimatch | 11.0.10 | BlueOak-1.0.0 | yes |
 | minimist | 1.2.8 | MIT | yes |
 | mkdirp | 0.5.6 | MIT | yes |
-| monaco-editor | 0.58.0 | MIT | yes |
-| monaco-loader | 0.0.1 | NOT DECLARED | metadata only |
 | ms | 2.1.3 | MIT | yes |
 | nanoid | 3.3.20 | MIT | yes |
 | napi-windows-process-start-time | 0.1.0 | MIT | yes |
@@ -378,7 +370,6 @@ Generated from package-lock.json installation; full notices are in packages/. MI
 | source-map-support | 0.5.21 | MIT | yes |
 | sprintf-js | 1.1.3 | BSD-3-Clause | yes |
 | stat-mode | 1.0.0 | MIT | yes |
-| state-local | 1.0.7 | MIT | yes |
 | std-env | 4.3.0 | MIT | yes |
 | string-width | 4.2.3 | MIT | yes |
 | string_decoder | 1.1.1 | MIT | yes |

@@ -1,3 +1,5 @@
+> Histórico da IDE arquivada. Não descreve a versão principal 0.3.0. Consulte README.md, PROJECT_STATUS.md e o tag archive/workshop-ide-2026-12-04.
+
 # Toolchain e Board Manager
 
 ## Executável externo

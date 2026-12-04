@@ -12,7 +12,7 @@ export function Home() {
           <h1>SUA GARAGEM. SUAS REGRAS.</h1>
         </div>
         <span className="phase-label">
-          FOUNDATION RELEASE <b>01</b>
+          COMMUNITY FOUNDATION <b>03</b>
         </span>
       </div>
       <Hero />
@@ -27,7 +27,7 @@ export function Home() {
           },
           {
             icon: Cpu,
-            title: "Gravar firmware",
+            title: "Firmwares",
             text: "Prepare o próximo passo do seu projeto.",
             path: "/firmwares",
             index: "02",
@@ -50,7 +50,7 @@ export function Home() {
                 <span>{index}</span>
               </div>
               <p>{text}</p>
-              <small>EM DESENVOLVIMENTO</small>
+              <small>{path === "/firmwares" ? "FUNDAÇÃO / SEM GRAVAÇÃO" : "ABRIR"}</small>
             </div>
             <ChevronRight size={18} />
           </Link>
@@ -61,7 +61,7 @@ export function Home() {
           <div>
             <span className="eyebrow">IDEIAS PARA TIRAR DO PAPEL</span>
             <h2>
-              PROJETOS EM DESTAQUE<span className="count">03</span>
+              PROJETOS EM DESTAQUE<span className="count">{String(projects.length).padStart(2, "0")}</span>
             </h2>
           </div>
           <Link to="/projects">

@@ -1,0 +1,114 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "arduino-ffb-wheel",
+    "name": "Arduino FFB Wheel",
+    "description": "Integração de volante comunitário em planejamento. A origem exata e os artefatos precisam ser confirmados com o mantenedor.",
+    "category": "wheels",
+    "author": null,
+    "contributors": [],
+    "license": null,
+    "repository": null,
+    "images": [
+      {
+        "asset": "wheel",
+        "caption": "Ilustração conceitual local; não representa hardware validado."
+      }
+    ],
+    "difficulty": "unconfirmed",
+    "hardware": [],
+    "components": [],
+    "pinout": [],
+    "documentation": [],
+    "options": [],
+    "methods": [],
+    "firmware": [],
+    "configurator": null,
+    "maturity": "planned",
+    "validationNotes": "Integração planejada. Sem firmware distribuído, pinagem verificada, configurador ou teste físico de integração."
+  },
+  {
+    "schemaVersion": 1,
+    "id": "openffboard",
+    "name": "OpenFFBoard",
+    "description": "Integração planejada. Não há protocolo, configurador ou gravador habilitado nesta versão.",
+    "category": "wheels",
+    "author": null,
+    "contributors": [],
+    "license": null,
+    "repository": null,
+    "images": [
+      {
+        "asset": "wheel",
+        "caption": "Ilustração conceitual local; não representa hardware validado."
+      }
+    ],
+    "difficulty": "unconfirmed",
+    "hardware": [],
+    "components": [],
+    "pinout": [],
+    "documentation": [],
+    "options": [],
+    "methods": [],
+    "firmware": [],
+    "configurator": null,
+    "maturity": "planned",
+    "validationNotes": "Integração planejada. Sem firmware distribuído, pinagem verificada, configurador ou teste físico de integração."
+  },
+  {
+    "schemaVersion": 1,
+    "id": "odrive-wheel",
+    "name": "Odrive-Wheel",
+    "description": "Integração planejada para projetos de volante. Hardware, origem e compatibilidade ainda não foram confirmados.",
+    "category": "wheels",
+    "author": null,
+    "contributors": [],
+    "license": null,
+    "repository": null,
+    "images": [
+      {
+        "asset": "wheel",
+        "caption": "Ilustração conceitual local; não representa hardware validado."
+      }
+    ],
+    "difficulty": "unconfirmed",
+    "hardware": [],
+    "components": [],
+    "pinout": [],
+    "documentation": [],
+    "options": [],
+    "methods": [],
+    "firmware": [],
+    "configurator": null,
+    "maturity": "planned",
+    "validationNotes": "Integração planejada. Sem firmware distribuído, pinagem verificada, configurador ou teste físico de integração."
+  },
+  {
+    "schemaVersion": 1,
+    "id": "dsw-wheel-f401",
+    "name": "DSW Wheel F401",
+    "description": "Projeto em planejamento. A compilação Blink anterior do STM32F401CCU6 não constitui firmware de volante nem validação de controle de motor.",
+    "category": "wheels",
+    "author": null,
+    "contributors": [],
+    "license": null,
+    "repository": null,
+    "images": [
+      {
+        "asset": "wheel",
+        "caption": "Ilustração conceitual local; não representa hardware validado."
+      }
+    ],
+    "difficulty": "unconfirmed",
+    "hardware": [],
+    "components": [],
+    "pinout": [],
+    "documentation": [],
+    "options": [],
+    "methods": [],
+    "firmware": [],
+    "configurator": null,
+    "maturity": "planned",
+    "validationNotes": "Integração planejada. Sem firmware distribuído, pinagem verificada, configurador ou teste físico de integração."
+  }
+]

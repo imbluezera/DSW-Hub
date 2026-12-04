@@ -2,78 +2,29 @@
 
 **BUILD YOUR OWN. DRIVE YOUR WAY.**
 
-Aplicativo desktop gratuito e open source para a comunidade DIY Steering Wheel. Phase 02 / v0.2.0: fundação visual preservada e DSW Workshop para desenvolvimento embarcado. Interface em português, Windows como alvo inicial. Editor, temas e builds funcionam offline após instalar as dependências e cores necessários; atualizar índices e instalar ferramentas/bibliotecas requer rede.
+DSW Hub **0.3.0 — Community Foundation** é um aplicativo desktop gratuito para conhecer projetos DIY de simulação, preparar a instalação de firmwares pré-compilados e consultar dispositivos. Não é mais uma IDE. A direção oficial é: **escolher projeto → consultar hardware/pinagem → escolher variante → instalar quando houver adaptador validado → configurar → testar**.
+
+## Estado real
+
+- Design DSW Underground, seis temas oficiais, Theme Studio, temas personalizados, banners e preferências preservados.
+- Catálogo local de manifestos JSON validados. Arduino FFB Wheel, OpenFFBoard, Odrive-Wheel e DSW Wheel F401 estão cadastrados **como integrações planejadas**, sem firmware, pinagem ou compatibilidade fictícios.
+- Detalhes reutilizáveis mostram somente seções com conteúdo. Autoria/licença/origem ainda não confirmadas ficam explicitamente ausentes, sem presumir MIT para firmware externo.
+- Firmware Manager resolve combinações exatas de versões/opções declaradas. A fundação permite conferir arquivo local contra tamanho/SHA-256 do manifesto; o catálogo inicial não possui releases para instalar.
+- **Nenhuma gravação disponível.** Lista de flash adapters vazia, botão bloqueado e nenhuma API IPC de upload. Download gerenciado, instalação de gravadores e configuradores específicos são futuros.
+- Device Center com descoberta passiva compartilhada, monitoramento periódico, categorias, diagnóstico com identificadores ocultos por padrão e seleção serial compartilhada.
+- Serial Monitor em **Ferramentas**, abertura manual confirmada por possível reset DTR/RTS, exclusividade, RX/TX explícito e exportação de log.
+- Testador de controles usa leitura Gamepad API do Chromium. HID detectado não garante compatibilidade com esse backend. Sem Force Feedback, alteração de parâmetros ou nomes/ângulos de eixos inventados.
 
 ## Executar
 
-Requer Node.js 22.16+ (ou Node 24/26 LTS/compatível) e npm. Ambiente validado: Node 26.3.1, npm 11.16.0, Windows x64.
+Node.js 22.16+ ou versão compatível e npm. Windows x64 é a plataforma inicial validada.
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-O `postinstall` prepara o binário do Electron explicitamente, pois a versão utilizada faz download sob demanda e o electron-vite precisa dele antes de iniciar. `dev`, `start` e os testes E2E repetem essa preparação de forma idempotente: se o binário já está instalado, não há novo download.
-
-Se a instalação foi executada com scripts desativados, prepare o Electron manualmente antes de iniciar:
-
-```powershell
-npm run setup:electron
-npm run dev
-```
-
-Os avisos de pacotes transitivos obsoletos e de script pendente do `electron-winstaller` são separados desse preparo. O script do Squirrel/Windows Installer não é necessário para iniciar o aplicativo nem para o alvo portátil configurado; não é preciso liberar todos os scripts de dependências.
-
-SerialPort, node-hid e USB usam módulos nativos com prebuilds. No Windows x64 validado, funcionaram sem liberar scripts adicionais de dependências nem alterar drivers. O empacotador usa os prebuilds Node-API (`npmRebuild: false`). Outras arquiteturas exigem prebuilds compatíveis e nova validação; compilação nativa a partir de código-fonte não foi configurada nesta entrega. Falhas de descoberta são apresentadas no aplicativo.
-
-Build e execução da versão compilada:
-
-```powershell
-npm run build
-npm start
-```
-
-Gerar executável portátil Windows (sem certificado de assinatura):
-
-```powershell
-npm run package
-```
-
-O executável é gerado em `release/`. A primeira instalação/compilação pode baixar Electron e ferramentas de empacotamento; o aplicativo não usa serviços externos em execução. A aplicação usa a barra de janela nativa do Windows.
-
-## Incluído
-
-- Sidebar recolhível, breadcrumb e rotas internas; versão derivada de package.json.
-- Home editorial DSW Underground, arte SVG original local e três projetos explicitamente demonstrativos.
-- Quatro banners definidos em dados; seleção manual, fixo, aleatório por sessão, rotação e minimalista. Movimento reduzido respeitado; rotação pausa ao passar o mouse, focar ou ocultar a janela.
-- Seis temas oficiais imutáveis: Akai (padrão), Midnight, Touge, Amber, Panda (claro), Aozora.
-- Theme Studio: criar, duplicar, editar, renomear, excluir com confirmação, prévia local, salvar/aplicar, cancelar, restaurar Akai, importar e exportar `.dswtheme`.
-- Tokens semânticos, validação Zod estrita, limite de importação de 32 KiB, alertas de contraste WCAG.
-- Persistência local de tema ativo, temas personalizados, banners, animações e sidebar, usando localStorage no perfil Chromium/Electron. Sem banco remoto.
-- Fontes locais Barlow Condensed, Inter, IBM Plex Mono e Noto Sans JP, com licenças preservadas em `licenses/packages/`.
-
-## DSW Workshop
-
-- **Workshop:** Monaco local com C/C++, Arduino, JSON, Markdown e configurações; explorer, abas, rascunhos, Ctrl+S, busca/substituição e integração aos temas existentes.
-- **Board Manager:** detectar/configurar Arduino CLI, gerenciar URLs adicionais (sugestões STM32duino e ESP32), atualizar índices, filtrar pacotes instalados/disponíveis, pesquisar e selecionar versões, instalar/atualizar/remover cores com confirmação. Downloads e consultas têm console separado da compilação.
-- **Opções de placas:** seletores gerados por `board details` do CLI, incluindo modelo, USB e método de gravação quando fornecidos pelo core. FQBN somente leitura, composto com valores reais; nenhuma gravação é executada.
-- **Build:** Workspace Trust obrigatório; ArduinoBuildAdapter executa compilação real, captura stdout/stderr, erros, memória quando fornecida e artefatos; cancelamento e exportação funcionais.
-- **Serial Monitor:** descoberta real de portas, conexão manual confirmada, baud rate, RX/TX, timestamp, LF/CR/CRLF, pausa de exibição, limpeza e exportação de logs, com posse exclusiva da porta.
-- Descoberta passiva HID e USB DFU é separada de COM, sem driver ou gravação automática.
-- Project Mode preserva arquivos PlatformIO/CMake/Make, mas seus builds ainda não estão implementados. Flash Mode inspeciona arquivos compilados; Upload permanece desabilitado.
-
-### Validar pelo aplicativo
-
-1. Abra Board Manager e detecte ou selecione uma instalação oficial do [Arduino CLI](https://github.com/arduino/arduino-cli/releases). O executável do CLI não está incluído no Hub.
-2. Em Fontes adicionais, adicione a sugestão STM32duino ou ESP32 se desejar essa família; revise e salve. URLs personalizadas exigem confirmação. Atualize os índices e pesquise o pacote. Selecione uma versão do índice e confirme a instalação no ambiente isolado do Hub; isso não altera drivers.
-3. Abra Workshop e crie um sketch Blink ou abra `fixtures/Blink`.
-4. Selecione uma placa instalada e suas opções reais. Para STM32F401CCU6: Generic STM32F4 series → Board part number → BlackPill F401CC. USB e Upload method são opções do core, sem habilitar gravação. Revise os arquivos e use Revisar e confiar para autorizar builds nesta sessão.
-5. Use Build e depois Exportar artefatos. Nenhuma placa precisa estar conectada; nenhum upload é executado.
-6. Para serial, detecte portas e confirme manualmente a abertura somente de um dispositivo conhecido. RX/TX com hardware físico não foi validado nesta entrega; o teste automatizado usa binding-mock explicitamente identificado.
-
-Detalhes, ferramentas preparadas e comandos reproduzíveis: [WORKSHOP_VALIDATION.md](docs/WORKSHOP_VALIDATION.md).
-
-## Verificação
+O postinstall e os hooks de execução preparam o Electron. Se scripts foram desativados: `npm run setup:electron`. Avisos de scripts pendentes não exigem liberar indiscriminadamente os scripts das dependências. SerialPort/node-hid/USB usam prebuilds nativos; outras arquiteturas exigem validação própria. Nenhum driver é instalado pelo Hub.
 
 ```powershell
 npm run lint
@@ -81,35 +32,33 @@ npm run typecheck
 npm test
 npm run build
 npm run test:e2e
-npm audit
 ```
 
-Os testes E2E abrem o Electron real com perfil temporário separado, exportam um arquivo real e reabrem o processo para verificar persistência. Não exigem instalar navegador adicional. Execute o build antes do E2E. Capturas de QA são geradas em `artifacts/`.
+`npm start` abre a saída compilada. `npm run package` gera portável Windows em release/, sem assinatura digital. Empacotamento ainda usa npmRebuild:false; não há auto-update.
 
-O teste real de compilação é opt-in: `npm run test:arduino`. Ele exige CLI e core AVR previamente preparados e não baixa ferramentas automaticamente. Consulte as variáveis de ambiente e o procedimento em WORKSHOP_VALIDATION.md. O E2E de build usa a mesma preparação e é explicitamente ignorado quando ela não está configurada.
+## Arquivo da IDE
 
-## Limites desta fase
+Workshop, Board Manager, Monaco, edição de fontes, FQBN e compilação interativa foram retirados da versão principal. A referência Git local **archive/workshop-ide-2026-12-04**, commit-base **2c6a0f20d1902d8adb47872c53b04a80f8fac153**, preserva a implementação e seus testes. A mudança é desenvolvida na branch **refactor/community-projects**. Não houve reescrita de histórico, exclusão de projetos pessoais ou limpeza de firmwares/toolchains do usuário.
 
-Não há gravação de firmware, controle de motores, configurador de hardware, autenticação ou catálogo remoto. Firmwares permanece separada do Workshop e informa seu estado de desenvolvimento. O código está em [github.com/imbluezera/DSW-Hub](https://github.com/imbluezera/DSW-Hub). O canal oficial Discord ainda aguarda endereço. Projetos demonstrativos não são instruções de montagem. A arte local é uma ilustração vetorial original sem marcas automotivas. Integrações de firmware externo não foram desenvolvidas nesta fase.
+A validação AVR/STM32 anterior pertence ao arquivo histórico. Não existe promessa de compilar na versão principal atual. Mantenedores desenvolvem/compilam fora do Hub; usuários finais selecionam releases publicadas. Documentos antigos de Workshop/Board Manager em docs/ são históricos, não instruções da versão 0.3.0.
 
-Temas personalizados são avisados sobre contraste, não bloqueados por escolhas artísticas. Os destaques oficiais seguem as cores do briefing, com texto de botão escolhido para manter contraste legível. Estados de segurança têm texto legível e símbolos, além de cor. Preferências pertencem ao perfil deste aplicativo; mover a instalação para outro computador não migra preferências automaticamente. Exporte temas para compartilhá-los.
+## Testar um volante STM32F401CCU6 com EMC FFB V2
+
+1. Mantenha a alimentação de potência/motor desligada. Esta etapa é apenas leitura por USB, sem gravar ou trocar o firmware existente.
+2. Abra **Dispositivos** e atualize. Um controle HID pode existir sem porta COM; isso é normal. Consulte Usage Page/ID e fabricante sem presumir o firmware pelo MCU.
+3. Clique **Iniciar leitura de entradas**, mantenha o Hub em foco e pressione um botão no controle. Se aparecer na lista do Chromium, selecione-o e observe eixos/botões, sem atribuir graus ou nomes de pedais.
+4. Se HID aparece mas a lista de leitura não mostra o controle, registre essa limitação de backend. Não instale drivers nem altere firmware para tentar contorná-la nesta fase. Encerre a leitura e copie o diagnóstico redigido para investigação.
+5. Se houver COM e desejar o monitor, selecione a porta em Dispositivos e abra **Ferramentas → Serial Monitor**. A porta só abre após confirmação; pode haver reset DTR/RTS. Não envie comandos desconhecidos.
+
+EMC FFB V2 não possui configurador/protocolo implementado. Compatibilidade física de leitura, POV bruto e calibração desse volante ainda precisam de teste do usuário. Nenhum efeito de força é enviado.
 
 ## Documentação
 
-- [Arquitetura](ARCHITECTURE.md)
-- [Design system](DESIGN_SYSTEM.md)
-- [Formato de temas](THEME_FORMAT.md)
-- [Instruções para colaboradores e agentes](AGENTS.md)
-- [Créditos e licenças](THIRD_PARTY_NOTICES.md)
-- [Decisões da fundação técnica](docs/BASELINE_REVIEW.md)
-- [Verificação da entrega](docs/VALIDATION.md)
-- [Arquitetura do Workshop](docs/WORKSHOP_ARCHITECTURE.md)
-- [Build adapters](docs/BUILD_ADAPTERS.md)
-- [Toolchain Manager](docs/TOOLCHAIN_MANAGER.md)
-- [Flash adapters](docs/FLASH_ADAPTERS.md)
-- [Workspace Trust e segurança](docs/WORKSPACE_SECURITY.md)
-- [Roadmap embarcado](docs/EMBEDDED_DEVELOPMENT_ROADMAP.md)
-- [Validação da Phase 02](docs/WORKSHOP_VALIDATION.md)
-- [Board Manager e compilação STM32 real](docs/BOARD_MANAGER_VALIDATION.md)
+- [Estado do código e validações](PROJECT_STATUS.md)
+- [Arquitetura](ARCHITECTURE.md), [Design System](DESIGN_SYSTEM.md), [Temas](THEME_FORMAT.md), [Instruções](AGENTS.md)
+- [Manifestos](docs/PROJECT_MANIFEST.md), [Firmware Manager](docs/FIRMWARE_MANAGER.md), [Flash adapters](docs/FLASH_ADAPTERS.md)
+- [Hardware](docs/HARDWARE_ARCHITECTURE.md), [Device Center](docs/DEVICE_CENTER.md), [Testador](docs/CONTROLLER_TESTER.md), [Validação](docs/HARDWARE_VALIDATION.md)
+- [Configuradores](docs/DEVICE_CONFIGURATORS.md), [Contribuições](docs/COMMUNITY_CONTRIBUTIONS.md), [Roadmap](ROADMAP.md)
+- [Créditos/licenças](THIRD_PARTY_NOTICES.md)
 
-Licença MIT. Não são necessárias contas, assinaturas ou dependências pagas.
+Código oficial: https://github.com/imbluezera/DSW-Hub. Não há servidor próprio, conta obrigatória ou sincronização remota nesta entrega. O endereço Discord não foi anunciado.

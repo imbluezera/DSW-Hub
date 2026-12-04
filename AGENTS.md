@@ -1,19 +1,18 @@
-# DSW Hub — instruções para futuras sessões
+# DSW Hub — direção Community Foundation
 
-Leia README.md, ARCHITECTURE.md, DESIGN_SYSTEM.md e THEME_FORMAT.md antes de alterar a base.
+Leia README.md, ARCHITECTURE.md, PROJECT_STATUS.md, DESIGN_SYSTEM.md e THEME_FORMAT.md antes de alterar o projeto.
 
-- Preserve a identidade DSW Underground: tipografia editorial condensada, superfícies opacas, bordas finas, cantos discretos e composição automotiva. Sem estética SaaS genérica, gradientes, glassmorphism ou estatísticas inventadas.
-- Use tokens semânticos em todas as interfaces. Cores literais apenas nos temas, valores de fallback e arte justificada. Mapeie as primitivas de interface aos mesmos tokens.
-- Akai é o padrão; temas oficiais são imutáveis. Novos tokens ou mudanças de formato exigem atualização de schema, migração e documentação.
-- Importe somente JSON validado pelo schema estrito e mantenha o limite de 32 KiB. Nunca interprete strings de tema como HTML, CSS, JS, caminhos ou comandos.
-- Renderer sem Node, sandbox ligado, contextIsolation ligado. Preload mínimo; não exponha IPC genérico, shell ou filesystem. Caso uma fase futura precise de IPC, use canais específicos, valide remetente e payload no main.
-- Phase 02 autoriza descoberta passiva COM/HID/USB DFU, monitor serial manual e execução controlada do Arduino CLI para builds. Exija Workspace Trust antes de compilar e confirmação para instalar cores/bibliotecas ou abrir portas. Não implemente upload, alterações de drivers, comandos de motor ou integração de firmware externo sem novo escopo explícito. Nunca simule resultados como dados reais.
-- Mantenha main, preload, renderer, temas, banners, dados demonstrativos e persistência separados. Workshop usa contratos em src/shared, serviços em src/main/workshop e UI em src/renderer/workshop. Nenhuma API genérica de shell, IPC ou filesystem deve atravessar o preload. Prefira componentes pequenos, TypeScript estrito e dados declarativos.
-- Use dependências gratuitas, permissivas, versões fixas e package-lock.json. Preserve licenças e atualize THIRD_PARTY_NOTICES.md e licenses/DEPENDENCIES.md ao mudar dependências.
-- Fontes e assets devem permanecer locais; nenhuma conta externa ou servidor é obrigatório. Não invente endereços Discord/GitHub.
-- Respeite prefers-reduced-motion, navegação por teclado, foco e resoluções de 1280×720 a 2560×1440. Evite overflow horizontal.
-- Antes de entregar: npm run lint, npm run typecheck, npm test, npm run build, npm run test:e2e. Faça revisão visual das capturas geradas; compilar não é prova de qualidade visual.
-- Testes E2E usam perfis temporários exclusivos; nunca apague ou altere o perfil real do usuário.
-- Documente limitações e resultados reais, sem declarar verificações que não foram executadas.
-
-- Board Manager aceita fontes adicionais HTTPS com confirmação nativa. Preserve additional_urls ao inicializar o CLI. Pacotes ficam em workshop/d para limitar caminhos do GCC; migre dados sem mesclar ou apagar instalações existentes. Opções/FQBN vêm de board details, nunca de presets inventados. Separe logs build/packages e mantenha JSON de consultas fora dos consoles.
+- O Hub não é uma IDE. Mantenedores desenvolvem e compilam externamente; a experiência principal usa projetos e firmwares pré-compilados. Não reintroduza Monaco, Board Manager, compilação interativa, fontes ou FQBN na navegação principal.
+- A implementação IDE está na referência archive/workshop-ide-2026-12-04. Preserve o histórico e trabalhe em branch específica. Nunca apague projetos, firmware, toolchains ou preferências pessoais para uma migração.
+- Preserve identidade DSW Underground, superfícies opacas, bordas finas, raios discretos e tipografia editorial. Sem gradientes, glassmorphism, dashboards SaaS ou estatísticas inventadas.
+- Use tokens semânticos. Akai é padrão, oficiais são imutáveis, preferências/temas mantêm schema existente. Mudanças de tokens/formato exigem schema e migração. Importe só JSON validado, limite .dswtheme 32 KiB; nunca interprete como HTML/CSS/JS/comandos.
+- Preserve contextIsolation:true, nodeIntegration:false, sandbox:true e IPC nomeado com schemas estritos/validação de remetente. Não exponha shell, filesystem, invoke, USB/HID genérico ou caminhos arbitrários ao renderer.
+- Reutilize HardwareDiscovery, SerialMonitorService, PortRegistry e ProcessRunner. Não crie serviços duplicados. Enumeração passiva e leitura de controles não autorizam gravação, FFB, comandos de motor, mudanças de driver ou protocolos especulativos.
+- Serial somente manual, com confirmação sobre reset DTR/RTS, porta enumerada e posse exclusiva. Uma falha de provider significa estado desconhecido, não desconexão física.
+- O testador lê Gamepad API; não confunda detecção HID, entrada exposta pelo Chromium e dispositivo físico. Não invente eixos de pedais, graus ou POV bruto. Não copie atuadores/haptics ao modelo de leitura.
+- Manifestos são dados não confiáveis: schema versionado/estrito, IDs únicos, HTTPS, referências/variantes/regiões consistentes. Nenhum campo de comando, script ou flags de ferramenta. Conteúdo comunitário é texto escapado. Integrações planejadas não têm artefatos ou documentação inventados.
+- Gravação só poderá ser habilitada com adaptador implementado e validado, ferramenta de fonte/versionamento/hash conhecidos, dispositivo compatível, reserva de recursos e confirmação específica. Nesta entrega validatedFlashAdapters permanece vazio e não existe upload IPC. Não grave STM32F401CCU6.
+- Preserve créditos/licenças. Dependências gratuitas/permissivas com versões fixas e lockfile; fontes/assets locais. Reavalie licenças de cada firmware/ferramenta antes de distribuir, sem presumir MIT.
+- Repositório oficial https://github.com/imbluezera/DSW-Hub; não invente Discord. Não implemente servidor próprio ou sincronização remota sem novo escopo.
+- Antes de entregar: lint, typecheck, testes, build e E2E; inspecione capturas. Respeite movimento reduzido, teclado, foco e desktop 1280–2560 sem overflow. Use perfis temporários exclusivos para testes.
+- Identifique mocks/simulações como testes. Separe testes físicos, ausência de hardware e limitações. Nunca declare resultados não executados ou publique diagnósticos com identificadores pessoais por padrão.

@@ -1,14 +1,17 @@
-import { Download, Pause, Play, Plug, RefreshCw, Send, Unplug } from "lucide-react";
+import { Download, Pause, Play, Plug, Send, Unplug } from "lucide-react";
 import { useState } from "react";
-import type { SerialRecord } from "../../shared/workshop";
+import { Link } from "react-router-dom";
+import type { SerialRecord } from "../../shared/api";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
-import { WorkshopFeedback } from "../workshop/WorkshopFeedback";
-import { useWorkshop } from "../workshop/WorkshopProvider";
+import { DeviceSelector } from "../hardware/DeviceSelector";
+import { Feedback } from "../hardware/Feedback";
+import { useHardware } from "../hardware/HardwareProvider";
 
 export function SerialMonitor() {
-  const w = useWorkshop();
-  const [port, setPort] = useState("");
+  const w = useHardware();
+  const selected = w.snapshot.interfaces.find((item) => item.id === w.selection.serial);
+  const port = selected?.connected && w.snapshot.sources.serial === "ready" ? (selected.path ?? "") : "";
   const [baud, setBaud] = useState(115200);
   const [timestamp, setTimestamp] = useState(true);
   const [ending, setEnding] = useState<"none" | "lf" | "cr" | "crlf">("lf");
@@ -18,9 +21,9 @@ export function SerialMonitor() {
   const records = paused ? frozen : w.records;
   return (
     <div className="page serial-page">
-      <div className="workshop-heading">
+      <div className="technical-heading">
         <div>
-          <span className="eyebrow">DEVELOPMENT / LIVE SERIAL I/O</span>
+          <span className="eyebrow">DISCOVER / TOOLS / SERIAL I/O</span>
           <h1>
             SERIAL MONITOR<span className="accent-text">.</span>
           </h1>
@@ -29,7 +32,7 @@ export function SerialMonitor() {
           {w.serialPath ? `CONECTADO / ${w.serialPath}` : "DESCONECTADO"}
         </span>
       </div>
-      <WorkshopFeedback />
+      <Feedback />
       <div className="notice serial-warning">
         <Plug size={18} />
         <div>
@@ -41,38 +44,7 @@ export function SerialMonitor() {
         </div>
       </div>
       <div className="serial-toolbar">
-        <label>
-          Porta
-          <select
-            aria-label="Porta serial"
-            value={w.serialPath ?? port}
-            disabled={!!w.serialPath}
-            onChange={(event) => setPort(event.target.value)}
-          >
-            <option value="">Selecione uma porta detectada</option>
-            {w.discovery.ports.map((item) => (
-              <option value={item.path} key={item.path}>
-                {item.path}
-                {item.manufacturer ? ` · ${item.manufacturer}` : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Detectar portas e dispositivos"
-          disabled={w.busy}
-          onClick={() =>
-            void w.perform(async () => {
-              const data = await w.api.discovery();
-              w.setDiscovery(data);
-              if (!port && data.ports.length) setPort(data.ports[0].path);
-            })
-          }
-        >
-          <RefreshCw size={16} />
-        </Button>
+        <DeviceSelector category="serial" label="Porta serial" disabled={!!w.serialPath} />
         <label>
           Baud rate
           <select
@@ -215,59 +187,14 @@ export function SerialMonitor() {
       </form>
       <p className="muted footnote">
         Log limitado a 2.000 registros / 524.288 caracteres no processo principal. Portas têm posse exclusiva
-        por módulo; desconecte o monitor antes de uma futura operação de gravação. A compilação Arduino não
+        por módulo; desconecte o monitor antes de uma futura operação de gravação. A seleção de firmware não
         abre portas.
       </p>
-      <section className="panel discovered-hardware">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">PASSIVE DISCOVERY</span>
-            <h2>HARDWARE IDENTIFICADO</h2>
-          </div>
-        </div>
-        {w.discovery.warnings.map((warning) => (
-          <p key={warning} className="status-warning">
-            {warning}
-          </p>
-        ))}
-        {w.discovery.ports.map((item) => (
-          <div className="hardware-row" key={item.path}>
-            <span className="badge">COM / SERIAL</span>
-            <strong>{item.path}</strong>
-            <span>{item.manufacturer || "Fabricante não informado"}</span>
-            {item.vendorId && (
-              <code>
-                VID:{item.vendorId} PID:{item.productId ?? "—"}
-              </code>
-            )}
-          </div>
-        ))}
-        {w.discovery.devices.map((item, index) => (
-          <div className="hardware-row" key={`${item.kind}-${item.path}-${index}`}>
-            <span className="badge">{item.kind.toUpperCase()}</span>
-            <strong>{item.product || "Nome não informado pelo dispositivo"}</strong>
-            <span>{item.manufacturer ?? ""}</span>
-            {item.vendorId !== undefined && (
-              <code>
-                VID:{item.vendorId.toString(16).padStart(4, "0")} PID:
-                {item.productId === undefined
-                  ? "não informado"
-                  : item.productId.toString(16).padStart(4, "0")}
-              </code>
-            )}
-          </div>
-        ))}
-        {!w.discovery.ports.length && !w.discovery.devices.length && (
-          <p className="muted">
-            Nenhuma descoberta executada ou nenhum dispositivo acessível encontrado. Use o botão de
-            atualização. Interfaces USB não são tratadas automaticamente como COM.
-          </p>
-        )}
-        <p className="footnote muted">
-          HID e USB DFU são enumerados sem sessões de controle ou alteração de drivers. Identificação de
-          programadores externos permanece planejada.
-        </p>
-      </section>
+      <p>
+        <Link className="back-link" to="/devices">
+          Abrir Device Center e diagnóstico →
+        </Link>
+      </p>
     </div>
   );
 }

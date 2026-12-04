@@ -87,10 +87,10 @@ export function Settings() {
       </section>
       <section className="panel settings-panel">
         <h2>SOBRE O DSW HUB</h2>
-        <p>Versão {__APP_VERSION__} · Phase 01 · Licença MIT</p>
+        <p>Versão {__APP_VERSION__} · Community Foundation · Licença MIT</p>
         <p className="muted">
-          Comunicação com dispositivos, instalação de firmware e ferramentas externas ainda não estão
-          disponíveis.
+          Descoberta de dispositivos e monitor serial disponíveis. Integrações do catálogo são planejadas;
+          gravação de firmware permanece bloqueada. A IDE foi descontinuada.
         </p>
       </section>
     </div>

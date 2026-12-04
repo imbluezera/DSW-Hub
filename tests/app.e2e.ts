@@ -25,7 +25,7 @@ test("desktop workflows, offline assets, safe themes, responsive layout and rest
     page.on("pageerror", (error) => errors.push(error.message));
     await mkdir("artifacts", { recursive: true });
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator(".project-card")).toHaveCount(3);
+    await expect(page.locator(".project-card")).toHaveCount(4);
     const security = await app.evaluate(({ BrowserWindow }) => {
       const preferences = (
         BrowserWindow.getAllWindows()[0].webContents as unknown as {
@@ -180,7 +180,7 @@ test("desktop workflows, offline assets, safe themes, responsive layout and rest
       "/github",
       "/community",
       "/projects",
-      "/projects/direct-drive",
+      "/projects/dsw-wheel-f401",
       "/missing",
     ]) {
       await restored.evaluate((route) => {

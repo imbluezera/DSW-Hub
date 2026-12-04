@@ -1,7 +1,5 @@
 import {
   ChevronRight,
-  CircuitBoard,
-  Code2,
   CodeXml,
   Compass,
   Cpu,
@@ -14,12 +12,13 @@ import {
   PanelLeftOpen,
   Radio,
   Settings,
-  Terminal,
   Users,
   Wrench,
 } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { hardwareCounts } from "../../shared/hardware";
 import { Button } from "../components/ui/button";
+import { useHardware } from "../hardware/HardwareProvider";
 import { useTheme } from "../themes/provider";
 export const navGroups = [
   {
@@ -28,14 +27,6 @@ export const navGroups = [
       { path: "/", label: "Início", icon: Home },
       { path: "/devices", label: "Dispositivos", icon: Gamepad2 },
       { path: "/firmwares", label: "Firmwares", icon: Cpu },
-    ],
-  },
-  {
-    title: "DEVELOPMENT",
-    items: [
-      { path: "/workshop", label: "Workshop", icon: Code2 },
-      { path: "/boards", label: "Board Manager", icon: CircuitBoard },
-      { path: "/serial", label: "Serial Monitor", icon: Terminal },
     ],
   },
   {
@@ -62,11 +53,16 @@ export const navGroups = [
   },
 ];
 export function AppLayout() {
+  const hardware = useHardware();
+  const counts = hardwareCounts(hardware.snapshot);
   const { prefs, setPrefs, themes, active, storageError } = useTheme();
   const location = useLocation();
   const page =
     navGroups.flatMap((g) => g.items).find((i) => i.path === location.pathname)?.label ??
-    "Projeto demonstrativo";
+    navGroups
+      .flatMap((g) => g.items)
+      .find((i) => i.path !== "/" && location.pathname.startsWith(`${i.path}/`))?.label ??
+    "Rota não encontrada";
   return (
     <div className={`app-shell ${prefs.sidebarCollapsed ? "collapsed" : ""}`}>
       <aside className="sidebar">
@@ -83,7 +79,7 @@ export function AppLayout() {
               {group.items.map(({ path, label, icon: Icon }) => (
                 <NavLink
                   to={path}
-                  end
+                  end={path === "/"}
                   key={path}
                   title={label}
                   className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
@@ -104,7 +100,7 @@ export function AppLayout() {
           </div>
           <div className="version">
             v{__APP_VERSION__}
-            <span>PHASE 02</span>
+            <span>COMMUNITY</span>
           </div>
         </div>
       </aside>
@@ -124,8 +120,20 @@ export function AppLayout() {
             <span>{page}</span>
           </div>
           <div className="topbar-actions">
-            <span className="device-status" title="Monitoramento de dispositivos ainda não disponível">
-              <Radio size={15} /> Monitoramento em desenvolvimento
+            <span
+              className="device-status"
+              title="Contagem de interfaces HID de jogos; teclados e mouses não são contados. Interfaces podem pertencer ao mesmo aparelho."
+            >
+              <Radio size={15} />{" "}
+              {hardware.snapshot.sources.hid === "starting"
+                ? "Iniciando monitoramento"
+                : hardware.snapshot.sources.hid === "error"
+                  ? "Monitoramento de controles indisponível"
+                  : `HID de jogos: ${counts.game}`}{" "}
+              ·{" "}
+              {hardware.snapshot.sources.serial === "ready"
+                ? `Seriais: ${counts.serial}`
+                : "Serial indisponível"}
             </span>
             <label className="quick-theme">
               <Palette size={16} />
