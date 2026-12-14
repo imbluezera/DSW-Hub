@@ -48,6 +48,7 @@ test("SIMULATED Wheel Standard UI: valid writes, explicit local profiles and key
       ({ ipcMain, BrowserWindow }, fixture) => {
         // Only this test replaces IPC replies. The production serial service is never opened.
         const s = fixture.state;
+        (globalThis as unknown as { __wheelUiFixture: typeof s }).__wheelUiFixture = s;
         let applied = 0;
         ipcMain.removeHandler("dsw:hub");
         ipcMain.handle("dsw:hub", (_event, command, data) => {
@@ -66,6 +67,7 @@ test("SIMULATED Wheel Standard UI: valid writes, explicit local profiles and key
             Object.assign(s.values, data.values);
             applied++;
           }
+          if (command === "wheelState" && s.inputAt !== null && s.inputAt > 0) s.inputAt = Date.now();
           if (command === "testApplyCount") return { ok: true, value: applied };
           return { ok: true, value: s };
         });
@@ -90,7 +92,7 @@ test("SIMULATED Wheel Standard UI: valid writes, explicit local profiles and key
     await expect(page.getByRole("alert")).toContainText("Revise os limites");
     await rotation.fill("900");
     await page.getByRole("button", { name: "Aplicar ajustes em RAM", exact: true }).click();
-    await expect(page.getByRole("status")).toContainText("confirmados");
+    await expect(page.locator('.wheel-configurator > [role="status"]')).toContainText("confirmados");
     await page.getByText("Perfis locais · reaplicação explícita", { exact: true }).click();
     await page.getByLabel("Nome do perfil", { exact: true }).fill("SIMULAÇÃO · 900 graus");
     await page.getByRole("button", { name: "Salvar configuração lida", exact: true }).click();
@@ -107,8 +109,50 @@ test("SIMULATED Wheel Standard UI: valid writes, explicit local profiles and key
       .toBe(900);
     await rotation.focus();
     await page.keyboard.press("Tab");
-    await expect(page.getByLabel("Inversão (0/1)", { exact: true })).toBeFocused();
+    await expect(page.getByRole("button", { name: "360°", exact: true })).toBeFocused();
+    await expect(page.getByLabel("Ângulo calculado da direção")).toHaveText("—");
+    await app.evaluate(() => {
+      const s = (
+        globalThis as unknown as {
+          __wheelUiFixture: { axes: number[]; inputAt: number; diagnostics: Record<string, string> };
+        }
+      ).__wheelUiFixture;
+      s.axes = [16383, -32767, 0, 32767, 1000, 0, 0, 0];
+      s.inputAt = Date.now();
+      s.diagnostics["ffbdiag.encoder"] = "source=virtual,physical=0,cpr=65536,ready=1";
+    });
+    await expect(page.getByLabel("Ângulo calculado da direção")).toHaveText("225.0°");
+    await expect(page.getByLabel("Valor HID Y", { exact: true })).toHaveText("-32767");
+    await page.getByRole("button", { name: "Editar mínimo de Y", exact: true }).click();
+    await page.getByLabel("Mínimo do eixo Y", { exact: true }).fill("-100");
+    await page.getByLabel("Canal do eixo Z", { exact: true }).selectOption("6");
+    expect((await page.evaluate(() => window.hub.wheelState(true))).values["apin.min?0"]).toBe(-32767);
+    await page.getByRole("button", { name: "Aplicar ajustes em RAM", exact: true }).click();
+    await expect
+      .poll(() => page.evaluate(async () => (await window.hub.wheelState(true)).values["apin.min?0"]))
+      .toBe(-100);
+    expect((await page.evaluate(() => window.hub.wheelState(true))).values["dswinput.map?1"]).toBe(6);
+    await app.evaluate(() => {
+      const s = (globalThis as unknown as { __wheelUiFixture: { axes: number[]; inputAt: number } })
+        .__wheelUiFixture;
+      s.axes[0] = -16383;
+    });
+    await expect(page.getByLabel("Ângulo calculado da direção")).toHaveText("-225.0°");
+    await app.evaluate(() => {
+      (globalThis as unknown as { __wheelUiFixture: { inputAt: number } }).__wheelUiFixture.inputAt = 0;
+    });
+    await expect(page.getByLabel("Ângulo calculado da direção")).toHaveText("—");
+    await expect(page.getByLabel("Valor HID Y", { exact: true })).toHaveText("Sem amostra");
+    await app.evaluate(() => {
+      const s = (globalThis as unknown as { __wheelUiFixture: { axes: number[]; inputAt: number } })
+        .__wheelUiFixture;
+      s.axes[0] = 16383;
+      s.inputAt = Date.now();
+    });
+    await expect(page.getByLabel("Ângulo calculado da direção")).toHaveText("225.0°");
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator(".wheel-live-art")).toHaveCSS("transform", "none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await mkdir("artifacts", { recursive: true });
     for (const width of [1280, 1920, 2560]) {
       await page.setViewportSize({ width, height: 1000 });

@@ -2,6 +2,10 @@
 
 Alvo exato: DSW Wheel Standard 0.4.0-exp2, protocolo público OpenFFBoard 1.17.1. Adapter escrito independentemente a partir dos contratos do firmware; nenhum código de configurador externo copiado, nenhuma dependência nova. O Hub continua sem compilação ou gravação.
 
+O painel visual mostra um volante SVG DSW que acompanha o X HID quando o encoder está pronto e a amostra é recente. O ângulo exibido é calculado pela posição signed16 e metade da rotação confirmada, já incluindo a inversão do firmware; não é leitura independente do encoder. O slider e os presets de rotação editam apenas o rascunho. Com movimento reduzido, a arte permanece estática.
+
+As sete barras auxiliares mostram saída HID signed16. A seleção ADC/ADS1115 aponta o canal mapeado; os botões Min/Máx abrem editores numéricos dos limites desse canal. Nenhum botão captura o HID como valor bruto de calibração. Canais compartilhados mostram os mesmos limites. Toda alteração exige **Aplicar ajustes em RAM**; para canais sem calibração válida, defina mínimo menor que máximo. Sem amostra recente, as barras informam leitura indisponível.
+
 Em **Dispositivos**, selecione a CDC candidata e use **Conectar Wheel Standard**. Confirme o risco de reset DTR/RTS. A interface consulta identidade/versão, mapa Standard, configurações e diagnóstico; somente firmware compatível permanece conectado. A serial fica reservada ao configurador. Desconecte nele antes de usar o Serial Monitor.
 
 Direção/ganhos, filtros e canais ficam em grupos recolhíveis. Edite valores e use **Aplicar ajustes em RAM**; cada SET recebe confirmação GET. Não há transação atômica: se uma operação falhar, parte pode já estar aplicada; releia antes de salvar perfil. Ajustes são bloqueados enquanto atuação lógica está ativa. Centralizar é ação separada, somente com encoder pronto; não integra perfis.

@@ -11,6 +11,7 @@ import {
 } from "../../shared/wheel";
 import { Button } from "../components/ui/button";
 import { useHardware } from "./HardwareProvider";
+import { WheelLivePanel } from "./WheelLivePanel";
 import "./wheel.css";
 
 const profileKey = "dsw-hub.wheel-standard.profiles.v1";
@@ -204,6 +205,40 @@ export function WheelConfigurator() {
         <>
           <p>{state.identity}</p>
           <div className="device-actions">
+            <label>
+              Interface HID candidata · seleção manual
+              <select aria-label="HID Wheel Standard" value={hid} onChange={(e) => setHid(e.target.value)}>
+                <option value="">Selecione a interface</option>
+                {hids.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.name || "Joystick USB"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button disabled={busy || !hid} onClick={() => void run(() => h.api.wheelHid(hid))}>
+              Iniciar HID Standard
+            </Button>
+            <Button
+              variant="outline"
+              disabled={busy || !state.inputAt}
+              onClick={() => void run(() => h.api.wheelStopHid())}
+            >
+              Encerrar HID Standard
+            </Button>
+          </div>
+          <p className="footnote muted">
+            {state.hid} · A seleção HID é manual; confirme o aparelho antes de iniciar.
+          </p>
+          <WheelLivePanel
+            state={state}
+            draft={draft}
+            busy={busy}
+            edit={(key, value) => setDraft((old) => ({ ...old, [key]: value }))}
+            center={() => void run(() => h.api.wheelCenter(), "Centro definido na posição atual do encoder.")}
+            apply={() => void apply()}
+          />
+          <div className="device-actions">
             <Button
               variant="outline"
               disabled={busy}
@@ -217,15 +252,6 @@ export function WheelConfigurator() {
             >
               Reler configuração
             </Button>
-            <Button
-              variant="outline"
-              disabled={busy || state.diagnostics["ffbdiag.encoder"]?.includes("ready=0")}
-              onClick={() =>
-                void run(() => h.api.wheelCenter(), "Centro definido na posição atual do encoder.")
-              }
-            >
-              Centralizar na posição atual
-            </Button>
           </div>
           <p className="footnote muted">
             Centralizar altera o zero do encoder. Ajustes são recusados pelo firmware durante atuação lógica.
@@ -234,10 +260,10 @@ export function WheelConfigurator() {
               ? " Encoder não pronto: centralização indisponível."
               : ""}
           </p>
-          <details open>
+          <details>
             <summary>Rotação, ganhos, filtros e canais analógicos</summary>
             {[
-              { title: "Direção e ganhos do eixo", fields: wheelFields.slice(0, 10) },
+              { title: "Direção e ganhos do eixo", fields: wheelFields.slice(1, 10) },
               { title: "Efeitos e filtros", fields: wheelFields.slice(10, 23) },
               { title: "Canais analógicos e mapeamento HID", fields: wheelFields.slice(23, 36) },
               { title: "Calibração manual dos canais · mínimo e máximo", fields: wheelFields.slice(36) },
@@ -270,9 +296,6 @@ export function WheelConfigurator() {
                 </div>
               </details>
             ))}
-            <Button disabled={busy || !Object.keys(draft).length} onClick={() => void apply()}>
-              Aplicar ajustes em RAM
-            </Button>
           </details>
           <details>
             <summary>Perfis locais · reaplicação explícita</summary>
@@ -332,32 +355,8 @@ export function WheelConfigurator() {
               </Button>
             </div>
           </details>
-          <details open>
-            <summary>Monitor de entradas HID</summary>
-            <div className="device-actions">
-              <label>
-                Interface HID candidata · seleção manual
-                <select aria-label="HID Wheel Standard" value={hid} onChange={(e) => setHid(e.target.value)}>
-                  <option value="">Selecione a interface</option>
-                  {hids.map((i) => (
-                    <option key={i.id} value={i.id}>
-                      {i.name || "Joystick USB"}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Button disabled={busy || !hid} onClick={() => void run(() => h.api.wheelHid(hid))}>
-                Iniciar HID Standard
-              </Button>
-              <Button
-                variant="outline"
-                disabled={busy || !state.inputAt}
-                onClick={() => void run(() => h.api.wheelStopHid())}
-              >
-                Encerrar HID Standard
-              </Button>
-            </div>
-            <p>{state.hid}</p>
+          <details>
+            <summary>Monitor de entradas HID · botões e valores brutos</summary>
             <p className="footnote muted">
               A associação HID/CDC é manual e não comprova identidade física comum. Confira o controle
               selecionado.

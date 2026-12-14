@@ -1,5 +1,11 @@
 # DSW Hub — estado real do projeto
 
+## Design do configurador · 14/12/2026
+
+Branch `feature/wheel-standard-design`: painel de direção com volante SVG original DSW, ângulo calculado a partir do X HID e rotação confirmada, slider e presets de rotação abaixo. Sem encoder pronto/amostra HID recente, a direção fica indisponível; movimento reduzido mantém a arte estática e preserva leitura numérica. Sete barras auxiliares com seleção de canal ADC/ADS1115 e botões Min/Máx que abrem edição numérica dos limites reais. Alterações continuam em rascunho até aplicação explícita em RAM, usando o mesmo adapter/validação; nenhuma captura de HID é apresentada como ADC bruto. Configurações avançadas e monitor bruto ficam recolhidos, com controles de início HID acima dos painéis.
+
+Lint/typecheck/build e 42 testes unitários passaram. Cinco cenários E2E passaram (banner repetido após uma falha intermitente de temporização), incluindo direção positiva/negativa, leitura vencida, limites, mapa, teclado, perfis e movimento reduzido em **fixture simulada**. Capturas 1280–2560 sem overflow; revisão visual realizada. A comunicação física não foi repetida para esta mudança de interface; a validação USB abaixo pertence à entrega anterior. Temas, schemas, IPC e firmware preservados.
+
 ## Atualização · Wheel Standard · 14/12/2026
 
 Branch `feature/wheel-standard-integration`: primeira integração funcional com DSW Wheel Standard **0.4.0-exp2 / OpenFFBoard 1.17.1**. Esta seção substitui as afirmações abaixo de ausência de configurador, abertura HID e parâmetros. O restante descreve a entrega Community Foundation anterior.
