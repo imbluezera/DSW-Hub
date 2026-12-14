@@ -24,6 +24,8 @@ export class SerialMonitorService {
   private port: SerialPort | null = null;
   private opening = false;
   private openTask: Promise<void> | null = null;
+  private sessionOwner = "serial-monitor";
+  onData: ((text: string) => void) | null = null;
   records: SerialRecord[] = [];
   constructor(
     readonly registry: PortRegistry,
@@ -48,33 +50,38 @@ export class SerialMonitorService {
       this.records.shift();
     this.emit({ type: "serial", record });
   }
-  connect(path: string, baudRate: number) {
+  connect(path: string, baudRate: number, owner = "serial-monitor") {
     if (this.openTask) return Promise.reject(new Error("Aguarde a abertura atual."));
-    const task = this.open(path, baudRate);
+    const task = this.open(path, baudRate, owner);
     this.openTask = task;
     return task.finally(() => {
       if (this.openTask === task) this.openTask = null;
     });
   }
-  private async open(path: string, baudRate: number) {
+  private async open(path: string, baudRate: number, owner: string) {
     if (this.port || this.opening) throw new Error("Desconecte a porta atual antes de abrir outra.");
+    this.sessionOwner = owner;
     this.opening = true;
     const decoder = new StringDecoder("utf8");
     let acquired = false;
     try {
       if (!(await this.list()).some((port) => port.path === path))
         throw new Error("Porta não encontrada na descoberta atual. Atualize a lista.");
-      this.registry.acquire(path, "serial-monitor");
+      this.registry.acquire(path, this.sessionOwner);
       acquired = true;
       const port = this.create(path, baudRate);
       this.port = port;
-      port.on("data", (data: Buffer) => this.record(decoder.write(data), "rx"));
+      port.on("data", (data: Buffer) => {
+        const text = decoder.write(data);
+        this.onData?.(text);
+        this.record(text, "rx");
+      });
       port.on("error", (error) => this.record(`Erro serial: ${error.message}\n`, "system"));
       port.once("close", () => {
         const remaining = decoder.end();
         if (remaining) this.record(remaining, "rx");
         if (this.port !== port) return;
-        this.registry.release(path, "serial-monitor");
+        this.registry.release(path, this.sessionOwner);
         this.port = null;
         this.record(`Porta ${path} desconectada.\n`, "system");
         this.emit({ type: "serial-state", path: null });
@@ -83,7 +90,7 @@ export class SerialMonitorService {
       this.record(`Porta ${path} aberta em ${baudRate} baud.\n`, "system");
       this.emit({ type: "serial-state", path });
     } catch (error) {
-      if (acquired) this.registry.release(path, "serial-monitor");
+      if (acquired) this.registry.release(path, this.sessionOwner);
       this.port = null;
       throw error;
     } finally {
@@ -99,12 +106,13 @@ export class SerialMonitorService {
         port.close((error) => (error ? reject(error) : resolve())),
       );
     else {
-      this.registry.release(port.path, "serial-monitor");
+      this.registry.release(port.path, this.sessionOwner);
       this.port = null;
       this.emit({ type: "serial-state", path: null });
     }
   }
-  async send(text: string, ending: "none" | "lf" | "cr" | "crlf") {
+  async send(text: string, ending: "none" | "lf" | "cr" | "crlf", owner = "serial-monitor") {
+    if (owner !== this.sessionOwner) throw new Error("Porta reservada pelo configurador Wheel Standard.");
     const port = this.port;
     if (!port?.isOpen) throw new Error("Conecte uma porta antes de enviar.");
     const endings = { none: "", lf: "\n", cr: "\r", crlf: "\r\n" };

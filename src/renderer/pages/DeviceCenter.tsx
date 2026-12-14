@@ -6,6 +6,7 @@ import { Button } from "../components/ui/button";
 import { ControllerTester } from "../hardware/ControllerTester";
 import { Feedback } from "../hardware/Feedback";
 import { useHardware } from "../hardware/HardwareProvider";
+import { WheelConfigurator } from "../hardware/WheelConfigurator";
 export function DeviceCenter() {
   const h = useHardware();
   const [filter, setFilter] = useState<HardwareCategory | "all">("all");
@@ -41,6 +42,7 @@ export function DeviceCenter() {
         <span>Consulta passiva a cada 2,5 s</span>
       </div>
       <Feedback />
+      <WheelConfigurator />
       <div className="hardware-counts">
         {(Object.keys(counts) as HardwareCategory[]).map((category) => (
           <button

@@ -6,6 +6,8 @@ O DSW Hub deixou de ser IDE. A direção é catálogo comunitário → hardware/
 
 ## Processos e fronteiras
 
+Atualização Wheel Standard: `shared/wheel.ts` define allowlist semântica, schema de perfis/valores e decoder HID; `main/hardware/openffboard.ts` implementa independentemente o protocolo público texto e fila limitada; `main/hardware/wheel.ts` compõe identificação/configuração/diagnóstico e HID somente leitura. IPC `wheel*` tem operações nomeadas e schemas estritos, sem transporte ou caminhos genéricos. `WheelConfigurator` integra o Device Center. A sessão compartilha SerialMonitorService/PortRegistry com o monitor, com proprietário `wheel-standard`; não há segundo serviço serial. Leitura HID é opt-in manual, sem output/feature reports nem associação automática CDC/HID. Perfis locais têm chave/schema próprios e aplicação explícita. Veja docs/WHEEL_STANDARD_INTEGRATION.md; as afirmações posteriores de ausência de configurador/HID ativo descrevem a fundação anterior.
+
 - src/main/index.ts: janela única, Electron sandbox/contextIsolation e Node desligado no renderer; permissões negadas, navegação/webviews/janelas externas bloqueadas. Serial ativa exige revisão antes de fechar.
 - src/main/ipc.ts: único roteador dsw:hub, schemas estritos, comando conhecido, WebContents e mainFrame/URL conferidos; eventos dsw:hub-event.
 - src/main/hub.ts: composição dos serviços compartilhados, consentimento serial e reconciliação de portas.

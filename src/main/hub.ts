@@ -2,10 +2,12 @@ import type { HubEvent, HubState } from "../shared/api";
 import { FirmwareManager } from "./firmware/manager";
 import { HardwareDiscovery } from "./hardware/hardware";
 import { PortRegistry, SerialMonitorService } from "./hardware/serial";
+import { WheelStandard } from "./hardware/wheel";
 export class HubController {
   readonly hardware = new HardwareDiscovery();
   readonly ports = new PortRegistry();
   readonly serial: SerialMonitorService;
+  readonly wheel: WheelStandard;
   readonly firmware = new FirmwareManager();
   constructor(
     private emit: (event: HubEvent) => void,
@@ -19,6 +21,7 @@ export class HubController {
         .filter((item) => item.transport === "serial" && item.connected)
         .map((item) => ({ path: item.path as string }));
     });
+    this.wheel = new WheelStandard(this.serial, () => this.hardware.snapshot);
   }
   start() {
     this.hardware.start((snapshot) => {
@@ -30,6 +33,7 @@ export class HubController {
               .filter((item) => item.transport === "serial" && item.connected)
               .map((item) => item.path as string),
           )
+          .then(() => this.wheel.reconcile())
           .catch((error) =>
             this.emit({
               type: "serial",
@@ -58,6 +62,7 @@ export class HubController {
   }
   async shutdown() {
     this.hardware.stop();
+    await this.wheel.disconnect();
     await this.serial.shutdown();
   }
 }

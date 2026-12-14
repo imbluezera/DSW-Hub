@@ -1,5 +1,21 @@
 # DSW Hub — estado real do projeto
 
+## Atualização · Wheel Standard · 14/12/2026
+
+Branch `feature/wheel-standard-integration`: primeira integração funcional com DSW Wheel Standard **0.4.0-exp2 / OpenFFBoard 1.17.1**. Esta seção substitui as afirmações abaixo de ausência de configurador, abertura HID e parâmetros. O restante descreve a entrega Community Foundation anterior.
+
+- Device Center oferece conexão CDC manual confirmada, identificação por `sys.hwtype`, `sys.swver` e comando Standard de mapa; VID/PID 303A:4005 é somente candidato experimental compartilhado.
+- Adapter implementado independentemente sobre contrato público, fila CDC de uma transação, respostas correlacionadas/fragmentadas, limite de buffer e timeout com bloqueio até reconectar. Reutiliza SerialMonitorService e PortRegistry; TX manual do monitor é recusado durante a reserva do configurador.
+- 56 parâmetros legíveis: rotação/inversão, ganhos de eixo/efeitos, filtros, ADC/ADS1115, sete mapas auxiliares e limites de dez canais analógicos. Escrita explícita em RAM com validação no main e leitura de confirmação; falha parcial não é apresentada como sucesso. Centralização exige encoder pronto e atuação lógica desabilitada. Nenhum comando de habilitação de motor é emitido.
+- Diagnósticos encoder/PID/modo/recursos/armazenamento/timing consultados no máximo a cada 3 s em foco / 15 s fora de foco; backoff em erro. HID direto via node-hid é iniciado/encerrado manualmente, somente entrada ID1 de 24 bytes (25 com ID), oito eixos signed16 e 64 botões. Nenhum output/feature report. HID/CDC não são associados automaticamente: Windows apresenta identificadores distintos; seleção HID exige confirmação própria.
+- Perfis locais versionados/estritos, até 20, armazenados em chave própria sem migrar preferências/temas. Revisão e aplicação separadas; sem reaplicação automática ao abrir ou reconectar. Defaults fora da faixa SET e calibrações min>=max são omitidos com aviso. Nenhum save/autocal é enviado.
+- **Validação executada:** lint, typecheck, build, 42 testes unitários; E2E anteriores aprovados e novo E2E simulado de escrita/perfis/teclado aprovado. Capturas 1280/1920/2560 sem overflow; revisão visual realizada. Cenário físico opt-in aprovado nesta sessão, com autorização explícita CDC/reset/HID somente leitura: 65 consultas, 56 parâmetros, oito eixos/64 botões. Identidade exp2/1.17.1, persistência indisponível, modo numeric-only-disabled, MT6701 ready=0. Nenhuma escrita de parâmetro, centralização ou atuação física testada na placa.
+- Testes simulados de fila/adapter cobrem exclusividade, SET/GET, ERR, timeout, identidade incompatível, remoção e erro de provider; não certificam sensores/calibração elétrica. `sys.save` permanece ERR; `apin.autocal` indisponível; sem firmware alterado/regravado, driver, push ou publicação. Nenhum firmware/toolchain distribuído; créditos existentes preservados, nenhuma dependência adicionada.
+
+Detalhes e uso: [Wheel Standard](docs/WHEEL_STANDARD_INTEGRATION.md).
+
+Verificação final desta entrega: lint/typecheck/build aprovados, **42 testes unitários e 6 E2E aprovados**, incluindo o cenário físico opt-in somente leitura. Perfis, escrita e teclado são testes simulados; o cenário físico não modifica parâmetros. Capturas finais inspecionadas em 1280 e 2560, com verificação automatizada também em 1920.
+
 **4 de dezembro de 2026 · v0.3.0 · Community Foundation**
 
 Snapshot do código atual na branch refactor/community-projects. A direção mudou oficialmente: o Hub não é mais IDE. O firmware é desenvolvido/compilado externamente; o aplicativo prepara catálogo, instalação futura, configuração e diagnóstico acessíveis a usuários finais. O novo briefing substitui as exigências anteriores de Workshop/FQBN/compilação na versão principal.

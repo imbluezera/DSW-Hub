@@ -6,6 +6,8 @@ DSW Hub **0.3.0 — Community Foundation** é um aplicativo desktop gratuito par
 
 ## Estado real
 
+Atualização 14/12/2026: **Wheel Standard 0.4.0-exp2 / OpenFFBoard 1.17.1** possui configurador funcional no Device Center, ajustes voláteis via CDC, perfis locais e leitura HID direta de oito eixos/64 botões. Veja [uso e limites](docs/WHEEL_STANDARD_INTEGRATION.md). As demais integrações do catálogo continuam planejadas; gravação permanece indisponível.
+
 - Design DSW Underground, seis temas oficiais, Theme Studio, temas personalizados, banners e preferências preservados.
 - Catálogo local de manifestos JSON validados. Arduino FFB Wheel, OpenFFBoard, Odrive-Wheel e DSW Wheel F401 estão cadastrados **como integrações planejadas**, sem firmware, pinagem ou compatibilidade fictícios.
 - Detalhes reutilizáveis mostram somente seções com conteúdo. Autoria/licença/origem ainda não confirmadas ficam explicitamente ausentes, sem presumir MIT para firmware externo.

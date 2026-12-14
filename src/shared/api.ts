@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { HardwareSnapshot } from "./hardware";
+import { type WheelState, type WheelValues, wheelValuesSchema } from "./wheel";
 export type PortInfo = {
   path: string;
   manufacturer?: string;
@@ -42,6 +43,14 @@ export type ArtifactCheck = {
   message: string;
 };
 export const requestSchemas = {
+  wheelConnect: z.object({ id: z.string().min(1).max(256) }).strict(),
+  wheelDisconnect: z.object({}).strict(),
+  wheelState: z.object({ slow: z.boolean() }).strict(),
+  wheelRefresh: z.object({}).strict(),
+  wheelApply: z.object({ values: wheelValuesSchema }).strict(),
+  wheelCenter: z.object({}).strict(),
+  wheelHid: z.object({ id: z.string().min(1).max(256) }).strict(),
+  wheelStopHid: z.object({}).strict(),
   state: z.object({}).strict(),
   hardwareState: z.object({}).strict(),
   hardwareRefresh: z.object({}).strict(),
@@ -72,6 +81,14 @@ export const requestSchemas = {
 export type HubCommand = keyof typeof requestSchemas;
 export type Reply<T> = { ok: true; value: T } | { ok: false; error: string };
 export interface HubAPI {
+  wheelConnect(id: string): Promise<WheelState>;
+  wheelDisconnect(): Promise<WheelState>;
+  wheelState(slow: boolean): Promise<WheelState>;
+  wheelRefresh(): Promise<WheelState>;
+  wheelApply(values: WheelValues): Promise<WheelState>;
+  wheelCenter(): Promise<WheelState>;
+  wheelHid(id: string): Promise<WheelState>;
+  wheelStopHid(): Promise<WheelState>;
   state(): Promise<HubState>;
   hardwareState(): Promise<HardwareSnapshot>;
   hardwareRefresh(): Promise<HardwareSnapshot>;

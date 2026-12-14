@@ -39,6 +39,52 @@ export function createHub(window: BrowserWindow) {
       const action = command as HubCommand;
       requestSchemas[action].parse(data);
       switch (action) {
+        case "wheelConnect": {
+          const { id } = requestSchemas.wheelConnect.parse(data);
+          const accepted = await dialog.showMessageBox(window, {
+            type: "warning",
+            title: "Conectar Wheel Standard",
+            message: "Abrir CDC e identificar firmware?",
+            detail:
+              "A abertura pode reiniciar a placa por DTR/RTS. A porta ficará reservada ao configurador. Serão consultadas identidade, configurações e diagnóstico. Ajustes só serão enviados por ação explícita; nenhum comando de habilitação de motor será enviado.",
+            buttons: ["Cancelar", "Conectar"],
+            defaultId: 0,
+            cancelId: 0,
+            noLink: true,
+          });
+          if (accepted.response === 1) await controller.wheel.connect(id);
+          return { ok: true, value: controller.wheel.state };
+        }
+        case "wheelDisconnect":
+          return { ok: true, value: await controller.wheel.disconnect() };
+        case "wheelState":
+          return { ok: true, value: await controller.wheel.poll(requestSchemas.wheelState.parse(data).slow) };
+        case "wheelRefresh":
+          return { ok: true, value: await controller.wheel.refresh() };
+        case "wheelStopHid":
+          return { ok: true, value: await controller.wheel.stopHid() };
+        case "wheelApply":
+          return {
+            ok: true,
+            value: await controller.wheel.apply(requestSchemas.wheelApply.parse(data).values),
+          };
+        case "wheelCenter":
+          return { ok: true, value: await controller.wheel.center() };
+        case "wheelHid": {
+          const accepted = await dialog.showMessageBox(window, {
+            type: "question",
+            title: "Ler interface HID",
+            message: "Confirmar a interface HID selecionada?",
+            detail:
+              "A seleção HID é manual. Descritores compartilhados e a porta CDC não garantem que sejam o mesmo aparelho. Confirme qual controle deseja ler. Somente reports de entrada serão lidos; nenhum efeito ou feature report será enviado.",
+            buttons: ["Cancelar", "Iniciar leitura"],
+            defaultId: 0,
+            cancelId: 0,
+            noLink: true,
+          });
+          if (accepted.response !== 1) return { ok: true, value: controller.wheel.state };
+          return { ok: true, value: await controller.wheel.startHid(requestSchemas.wheelHid.parse(data).id) };
+        }
         case "state":
           return { ok: true, value: controller.state() };
         case "hardwareState":
@@ -58,6 +104,7 @@ export function createHub(window: BrowserWindow) {
           return { ok: true, value: await controller.connect(value.path, value.baudRate) };
         }
         case "serialDisconnect":
+          if (controller.wheel.active) throw new Error("Desconecte pelo configurador Wheel Standard.");
           await controller.serial.disconnect();
           return { ok: true, value: undefined };
         case "serialSend": {

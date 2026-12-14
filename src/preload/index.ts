@@ -7,6 +7,14 @@ async function request<T>(command: HubCommand, payload: unknown = {}): Promise<T
   return result.value;
 }
 const hub: HubAPI = {
+  wheelConnect: (id) => request("wheelConnect", { id }),
+  wheelDisconnect: () => request("wheelDisconnect"),
+  wheelState: (slow) => request("wheelState", { slow }),
+  wheelRefresh: () => request("wheelRefresh"),
+  wheelApply: (values) => request("wheelApply", { values }),
+  wheelCenter: () => request("wheelCenter"),
+  wheelHid: (id) => request("wheelHid", { id }),
+  wheelStopHid: () => request("wheelStopHid"),
   state: () => request("state"),
   hardwareState: () => request("hardwareState"),
   hardwareRefresh: () => request("hardwareRefresh"),
